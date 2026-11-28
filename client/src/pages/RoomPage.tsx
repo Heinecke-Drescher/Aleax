@@ -1,6 +1,5 @@
 import {
   AppShell,
-  Badge,
   Box,
   Button,
   Center,
@@ -59,6 +58,7 @@ import { TokenPanel } from "../tokens/TokenPanel";
 import { undoStep } from "../undo/useUndo";
 import { useMusicNotice } from "../music/useMusicNotice";
 import { AleaxMenu } from "./AleaxMenu";
+import { ConnectionWarning } from "./ConnectionWarning";
 import { HideHeaderButton, ShowHeaderButton } from "./HeaderToggle";
 import { useHeaderCollapsed } from "./useHeaderCollapsed";
 import { LeaveGuard } from "./LeaveGuard";
@@ -282,18 +282,7 @@ function RoomView({ roomId }: { roomId: string }) {
                           boardModes={boardModes}
                         />
                       )}
-                      {connection === "disconnected" && (
-                        // Keeps its width, so the scene tabs give way and the warning stays readable.
-                        <Badge
-                          color="red"
-                          variant="light"
-                          style={{ flexShrink: 0 }}
-                        >
-                          {isWide
-                            ? "Not connected. Changes are not saved yet."
-                            : "Not connected"}
-                        </Badge>
-                      )}
+                      {connection === "disconnected" && <ConnectionWarning />}
                       {header.canCollapse && (
                         <HideHeaderButton onHide={header.hide} />
                       )}
