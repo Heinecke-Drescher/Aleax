@@ -256,7 +256,7 @@ function RoomView({ roomId }: { roomId: string }) {
                 <AppShell
                   header={{ height: 60, collapsed: header.isCollapsed }}
                 >
-                  <AppShell.Header>
+                  <AppShell.Header className={classes.header}>
                     <Group h="100%" px="md" gap="sm" wrap="nowrap">
                       <AleaxMenu
                         connection={connection}

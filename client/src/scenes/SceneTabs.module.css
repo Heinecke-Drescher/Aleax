@@ -1,0 +1,48 @@
+/* Every scene is a card with a flap on its upper right, standing on the header's blue lower edge
+   (RoomPage.module.css); the cards overlap like a stack (SceneTabs sets the order). The shown
+   one lies on top, blue, and runs into that line. */
+.tab {
+  --card-border-color: var(--mantine-color-default-border);
+  --card-border-width: 1px;
+  --card-border-style: solid;
+
+  height: 32px;
+  padding-block: 0;
+  border: var(--card-border-width) var(--card-border-style)
+    var(--card-border-color);
+  border-bottom: 0;
+  border-radius: 4px 0 0 0;
+  filter: drop-shadow(0 -1px 1px rgb(0 0 0 / 15%));
+}
+
+.tab::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  right: calc(-1 * var(--card-border-width));
+  width: 36px;
+  height: calc(7px + var(--card-border-width));
+  border: var(--card-border-width) var(--card-border-style)
+    var(--card-border-color);
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  /* Mantine's pill colors, hover included, come through its own variable. */
+  background-color: var(--tab-bg);
+}
+
+/* The cards cover the header's border, so the ones behind draw it again. */
+.tab:not([data-active]) {
+  --tab-bg: var(--aleax-tab-surface);
+  box-shadow: inset 0 -2px 0 var(--mantine-primary-color-filled);
+}
+
+.tab[data-active] {
+  --card-border-color: var(--tabs-color);
+}
+
+/* The same line as PRIVATE_OUTLINE in theme.ts, drawn around card and flap. */
+.tab.prepared {
+  --card-border-width: 2px;
+  --card-border-style: dashed;
+  --card-border-color: var(--mantine-color-dimmed);
+}

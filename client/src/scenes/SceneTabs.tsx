@@ -35,8 +35,11 @@ import {
 } from "../room/scenes";
 import { MapMenuItems } from "./MapMenuItems";
 import { sceneName } from "./sceneName";
-import { PRIVATE_OUTLINE } from "../theme";
 import { useMapActions, type BoardModes } from "./useMapActions";
+import classes from "./SceneTabs.module.css";
+
+const CARD_OVERLAP = 10;
+const CARD_PADDING = 12;
 
 function attempt(title: string, action: () => void) {
   try {
@@ -105,6 +108,7 @@ export function SceneTabs({
   const isOnlyScene = tabs[0] === ONLY_SCENE;
   const activeTabId = isOnlyScene ? ONLY_SCENE.id : (activeId ?? null);
   const shownTabId = preparedId ?? activeTabId;
+  const shownIndex = tabs.findIndex((tab) => tab.id === shownTabId);
   const strip = useRef<HTMLDivElement>(null);
   // Per tab, so a scene switch by someone else closes the menu instead of moving it.
   const [menuTabId, setMenuTabId] = useState<string | null>(null);
@@ -195,7 +199,14 @@ export function SceneTabs({
   }
 
   return (
-    <Group gap={4} wrap="nowrap" miw={0}>
+    <Group
+      gap={4}
+      wrap="nowrap"
+      align="flex-end"
+      miw={0}
+      // Reaches over the header's border, which the cards stand on.
+      style={{ alignSelf: "stretch", marginBottom: -2 }}
+    >
       {/* Many scenes scroll sideways instead of pushing the header into a second line. */}
       <ScrollArea
         scrollbars="x"
@@ -212,6 +223,7 @@ export function SceneTabs({
       >
         <Tabs
           variant="pills"
+          classNames={{ tab: classes.tab }}
           value={shownTabId}
           // Arrow keys only move the focus; switching changes the map for everyone.
           activateTabWithKeyboard={false}
@@ -222,9 +234,13 @@ export function SceneTabs({
             else prepare(tab);
           }}
         >
-          {/* Room for the focus ring, which the scrolling strip would cut off. */}
-          <Tabs.List p={4} style={{ flexWrap: "nowrap" }}>
-            {tabs.map((tab) =>
+          {/* Room for the flaps, shadows and focus ring, which the scrolling strip would cut off. */}
+          <Tabs.List
+            pt={10}
+            px={4}
+            style={{ flexWrap: "nowrap", gap: 0, alignItems: "flex-end" }}
+          >
+            {tabs.map((tab, index) =>
               tab.id === editingId ? (
                 <SceneNameInput
                   key={tab.id}
@@ -262,13 +278,26 @@ export function SceneTabs({
                       <Tabs.Tab
                         value={tab.id}
                         // Mantine gives its press effect to buttons, not tabs.
-                        className="mantine-active"
-                        c={tab.name === "" ? "dimmed" : undefined}
-                        style={
+                        className={
                           tab.id === preparedId
-                            ? { outline: PRIVATE_OUTLINE, outlineOffset: 2 }
-                            : undefined
+                            ? `mantine-active ${classes.prepared}`
+                            : "mantine-active"
                         }
+                        c={tab.name === "" ? "dimmed" : undefined}
+                        style={{
+                          // The nearer a card is to the shown one, the higher it lies.
+                          zIndex: tabs.length - Math.abs(index - shownIndex),
+                          marginLeft: index === 0 ? 0 : -CARD_OVERLAP,
+                          // A side under the neighbour gets the hidden part back, so every card shows the same space.
+                          paddingLeft:
+                            index > 0 && index > shownIndex
+                              ? CARD_PADDING + CARD_OVERLAP
+                              : CARD_PADDING,
+                          paddingRight:
+                            index < shownIndex
+                              ? CARD_PADDING + CARD_OVERLAP
+                              : CARD_PADDING,
+                        }}
                         leftSection={
                           tab.id === activeTabId && tabs.length > 1 ? (
                             // What the players see, so it stays recognizable while another scene is prepared.
@@ -340,6 +369,8 @@ export function SceneTabs({
           variant="subtle"
           color="gray"
           aria-label="Add scene"
+          // Level with the middle of the cards.
+          mb={2}
           onClick={addScene}
         >
           <IconPlus size={18} />

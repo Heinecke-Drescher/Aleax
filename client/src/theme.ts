@@ -7,7 +7,6 @@ import {
   Menu,
   Modal,
   Popover,
-  Tabs,
   Tooltip,
   useMantineTheme,
 } from "@mantine/core";
@@ -53,10 +52,13 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     "--mantine-color-default-hover": "var(--mantine-color-gray-2)",
     [BUTTON_SURFACE]: "var(--mantine-color-white)",
     [BUTTON_HOVER]: "var(--mantine-color-gray-3)",
+    "--aleax-tab-surface": "var(--mantine-color-white)",
   },
   dark: {
     [BUTTON_SURFACE]: "transparent",
     [BUTTON_HOVER]: "var(--mantine-color-default-hover)",
+    // Scene tabs overlap, so unlike buttons they cannot be see-through.
+    "--aleax-tab-surface": "var(--mantine-color-dark-6)",
   },
 });
 
@@ -83,9 +85,6 @@ export const theme = createTheme({
             }
           : {},
       }),
-    }),
-    Tabs: Tabs.extend({
-      classNames: { tab: classes.tab },
     }),
     Menu: Menu.extend({
       defaultProps: {

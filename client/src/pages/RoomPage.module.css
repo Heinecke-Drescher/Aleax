@@ -10,3 +10,8 @@
   -webkit-user-select: text;
   user-select: text;
 }
+
+/* The scene tabs stand on this line, and the shown one runs into it (SceneTabs.module.css). */
+.header {
+  border-bottom: 2px solid var(--mantine-primary-color-filled);
+}
