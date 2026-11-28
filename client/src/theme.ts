@@ -120,14 +120,16 @@ export function useWideLayout() {
 }
 
 // Phones held sideways are about 360 to 430 pixels high, desktop windows hardly ever this low.
-const LOW_WINDOW = "(max-height: 500px)";
+export function useLowWindow() {
+  return useMediaQuery("(max-height: 500px)", undefined, {
+    getInitialValueInEffect: false,
+  });
+}
 
 // Narrow or low: a phone in either orientation.
 export function usePhoneLayout() {
   const isWide = useWideLayout();
-  const isLow = useMediaQuery(LOW_WINDOW, undefined, {
-    getInitialValueInEffect: false,
-  });
+  const isLow = useLowWindow();
   return !isWide || isLow;
 }
 

@@ -38,6 +38,8 @@ import type { DieSides } from "../room/dice";
 import { useCriticalRolls } from "../dice/useCriticalRolls";
 import { useDieSound } from "../dice/useDieSound";
 import { RoomContext, SharedRoomContext } from "../room/RoomContext";
+import { DM_KEY, validDm } from "../room/dm";
+import { useY } from "../room/useY";
 import { PlayerContext } from "../player/PlayerContext";
 import { FLOATING_GAP } from "../FloatingPanel";
 import { recordVisit } from "../recentRooms/useRecentRooms";
@@ -67,7 +69,12 @@ import { useCloseWatcher } from "../useCloseWatcher";
 import { TAB_WIDTH, TokenDrawer } from "../tokens/TokenDrawer";
 import { SHEET_WIDTH, TokenSheet } from "../tokens/TokenSheet";
 import { TOKENS_TOGGLE_SPACE, TokensToggle } from "../tokens/TokensToggle";
-import { PRIVATE_OUTLINE, usePhoneLayout, useWideLayout } from "../theme";
+import {
+  PRIVATE_OUTLINE,
+  useLowWindow,
+  usePhoneLayout,
+  useWideLayout,
+} from "../theme";
 import { PlaySoundContext, useSoundPlayer } from "../useSounds";
 import {
   fitsBesideToolbar,
@@ -78,6 +85,13 @@ import {
 import { NameHint } from "./NameHint";
 import { PlayerNameModal } from "./PlayerNameModal";
 import classes from "./RoomPage.module.css";
+
+const HEADER_HEIGHT = 60;
+const MENU_ROW_HEIGHT = 40;
+// The cards and the room above them for their flaps (SceneTabs).
+const SCENE_ROW_HEIGHT = 42;
+// The blue line in RoomPage.module.css.
+const HEADER_BORDER = 2;
 
 export function RoomPage() {
   const { roomId } = useParams();
@@ -149,6 +163,11 @@ function RoomView({ roomId }: { roomId: string }) {
     [],
   );
   const isWide = useWideLayout();
+  const isLow = useLowWindow();
+  const isDm = validDm(useY(room.rolesMap)[DM_KEY])?.playerId === id;
+  // Only upright phones lack the width for the scene tabs. Players only get the "Map" button,
+  // which fits beside the menu.
+  const hasSceneRow = !isWide && !isLow && isSynced && isDm;
   const isSheetOpen = isTokensOpen && !isWide;
   const covered = {
     right: isWide ? PANEL_COLUMN_EDGE_GAP + PANEL_COLUMN_WIDTH + PANEL_GAP : 0,
@@ -242,6 +261,17 @@ function RoomView({ roomId }: { roomId: string }) {
 
   if (isFull) return <RoomFull />;
 
+  // Before the sync, an export would hold an empty map and an import would mix with the loaded one.
+  const sceneTabs = isSynced && (
+    <SceneTabs
+      preparedId={preparation.preparation?.sceneId ?? null}
+      onPrepare={(sceneId) => changeMap(() => preparation.prepare(sceneId))}
+      onLeavePreparation={() => changeMap(preparation.leave)}
+      onShowToPlayers={() => changeMap(preparation.showToPlayers)}
+      boardModes={boardModes}
+    />
+  );
+
   return (
     <SharedRoomContext value={room}>
       <RoomContext value={mapRoom}>
@@ -254,39 +284,36 @@ function RoomView({ roomId }: { roomId: string }) {
                   isDisconnected={connection === "disconnected"}
                 />
                 <AppShell
-                  header={{ height: 60, collapsed: header.isCollapsed }}
+                  header={{
+                    height: hasSceneRow
+                      ? MENU_ROW_HEIGHT + SCENE_ROW_HEIGHT + HEADER_BORDER
+                      : HEADER_HEIGHT,
+                    collapsed: header.isCollapsed,
+                  }}
                 >
                   <AppShell.Header className={classes.header}>
-                    <Group h="100%" px="md" gap="sm" wrap="nowrap">
-                      <AleaxMenu
-                        connection={connection}
-                        awareness={awareness}
-                        isSynced={isSynced}
-                        isMusicOpen={isMusicOpen}
-                        onMusicOpenChange={setMusicOpen}
-                        onEditName={editName}
-                      />
-                      {/* Before the sync, an export would hold an empty map and an import would mix with the loaded one. */}
-                      {isSynced && (
-                        <SceneTabs
-                          preparedId={preparation.preparation?.sceneId ?? null}
-                          onPrepare={(sceneId) =>
-                            changeMap(() => preparation.prepare(sceneId))
-                          }
-                          onLeavePreparation={() =>
-                            changeMap(preparation.leave)
-                          }
-                          onShowToPlayers={() =>
-                            changeMap(preparation.showToPlayers)
-                          }
-                          boardModes={boardModes}
+                    <Stack h="100%" gap={0}>
+                      <Group flex={1} px="md" gap="sm" wrap="nowrap">
+                        <AleaxMenu
+                          connection={connection}
+                          awareness={awareness}
+                          isSynced={isSynced}
+                          isMusicOpen={isMusicOpen}
+                          onMusicOpenChange={setMusicOpen}
+                          onEditName={editName}
                         />
+                        {!hasSceneRow && sceneTabs}
+                        {connection === "disconnected" && <ConnectionWarning />}
+                        {header.canCollapse && (
+                          <HideHeaderButton onHide={header.hide} />
+                        )}
+                      </Group>
+                      {hasSceneRow && (
+                        <Group h={SCENE_ROW_HEIGHT} px="md" wrap="nowrap">
+                          {sceneTabs}
+                        </Group>
                       )}
-                      {connection === "disconnected" && <ConnectionWarning />}
-                      {header.canCollapse && (
-                        <HideHeaderButton onHide={header.hide} />
-                      )}
-                    </Group>
+                    </Stack>
                   </AppShell.Header>
                   <AppShell.Main className={classes.playArea}>
                     <Stack
