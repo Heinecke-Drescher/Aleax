@@ -7,7 +7,7 @@ import { useEffect, useState, type RefObject } from "react";
 import { createHoverIntent } from "../../hoverIntent";
 import { TOKEN_BODY_NAME, tokenIdAt } from "./tokenNodes";
 
-const GROWN = 1.5;
+const GROWN = 1.2;
 const GROW_SECONDS = 0.12;
 
 export interface HoveredToken {
