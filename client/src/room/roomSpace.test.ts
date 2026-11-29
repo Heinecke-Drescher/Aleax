@@ -13,8 +13,8 @@ function imageOf(bytes: number) {
   return `data:image/webp;base64,${"A".repeat(bytes)}`;
 }
 
-const TWO_MB = imageOf(2 * 1024 ** 2);
-const THREE_MB = imageOf(3 * 1024 ** 2);
+const TWO_FIFTHS = imageOf(0.4 * MAX_ROOM_BYTES);
+const THREE_FIFTHS = imageOf(0.6 * MAX_ROOM_BYTES);
 const LIMIT = megabytes(ROOM_SPACE_BYTES);
 
 let room: Room;
@@ -34,7 +34,7 @@ function onlyTokenId() {
 
 describe("room space", () => {
   it("allows an image that fits", () => {
-    expect(() => room.assertSpaceForImage(THREE_MB)).not.toThrow();
+    expect(() => room.assertSpaceForImage(THREE_FIFTHS)).not.toThrow();
   });
 
   it("refuses an image that would make the room too large", () => {
@@ -51,43 +51,45 @@ describe("room space", () => {
   });
 
   it("counts what is already in the room", () => {
-    room.setBackground(THREE_MB);
-    expect(() => room.assertSpaceForImage(THREE_MB)).toThrow(
-      `(3.0 of ${LIMIT} MB used)`,
+    room.setBackground(THREE_FIFTHS);
+    expect(() => room.assertSpaceForImage(THREE_FIFTHS)).toThrow(
+      `(${megabytes(0.6 * MAX_ROOM_BYTES)} of ${LIMIT} MB used)`,
     );
   });
 
   it("counts several new images together", () => {
-    expect(() => room.assertSpaceForImages([TWO_MB, TWO_MB])).not.toThrow();
-    expect(() => room.assertSpaceForImages([TWO_MB, TWO_MB, TWO_MB])).toThrow(
-      "Not enough space in this room for these images",
-    );
+    expect(() =>
+      room.assertSpaceForImages([TWO_FIFTHS, TWO_FIFTHS]),
+    ).not.toThrow();
+    expect(() =>
+      room.assertSpaceForImages([TWO_FIFTHS, TWO_FIFTHS, TWO_FIFTHS]),
+    ).toThrow("Not enough space in this room for these images");
   });
 
   it("frees the space of the image that gets replaced", () => {
-    room.setBackground(THREE_MB);
+    room.setBackground(THREE_FIFTHS);
     expect(() =>
-      room.assertSpaceForImage(THREE_MB, BACKGROUND_IMAGE_ID),
+      room.assertSpaceForImage(THREE_FIFTHS, BACKGROUND_IMAGE_ID),
     ).not.toThrow();
   });
 
   it("frees the space of a replaced map image", () => {
-    room.setMapImage(THREE_MB, { width: 2000, height: 1000 });
+    room.setMapImage(THREE_FIFTHS, { width: 2000, height: 1000 });
     expect(() =>
-      room.assertSpaceForImage(THREE_MB, MAP_IMAGE_KEY),
+      room.assertSpaceForImage(THREE_FIFTHS, MAP_IMAGE_KEY),
     ).not.toThrow();
   });
 
   it("does not count images kept only for undo", () => {
-    room.setBackground(THREE_MB);
+    room.setBackground(THREE_FIFTHS);
     room.removeBackground();
-    expect(() => room.assertSpaceForImage(THREE_MB)).not.toThrow();
+    expect(() => room.assertSpaceForImage(THREE_FIFTHS)).not.toThrow();
   });
 });
 
 describe("room space when copying tokens", () => {
   beforeEach(() => {
-    room.addToken("Ogre", THREE_MB, { x: 0, y: 0 });
+    room.addToken("Ogre", THREE_FIFTHS, { x: 0, y: 0 });
   });
 
   it("refuses to paste tokens without space and leaves the room as it was", () => {
@@ -112,7 +114,7 @@ describe("room space when copying tokens", () => {
   it("pastes strokes into a full room", () => {
     room.addStroke("#000", [0, 0, 10, 10]);
     const strokeId = only(room.strokesMap.keys());
-    fillOutsideUndo(TWO_MB);
+    fillOutsideUndo(TWO_FIFTHS);
     const clip = room.copyItems(oneItem("strokes", strokeId));
     expect(() => room.paste(clip, 10, 0)).not.toThrow();
   });
@@ -120,9 +122,9 @@ describe("room space when copying tokens", () => {
 
 describe("room space on undo and redo", () => {
   it("takes back an undo that would overfill the room", () => {
-    room.setBackground(THREE_MB);
+    room.setBackground(THREE_FIFTHS);
     room.removeBackground();
-    fillOutsideUndo(TWO_MB);
+    fillOutsideUndo(TWO_FIFTHS);
     expect(() => room.undo()).toThrow(
       "Not enough space in this room to bring this back",
     );
@@ -130,19 +132,19 @@ describe("room space on undo and redo", () => {
   });
 
   it("can still undo the step once there is space again", () => {
-    room.setBackground(THREE_MB);
+    room.setBackground(THREE_FIFTHS);
     room.removeBackground();
-    fillOutsideUndo(TWO_MB);
+    fillOutsideUndo(TWO_FIFTHS);
     expect(() => room.undo()).toThrow();
     room.doc.transact(() => room.imagesMap.delete("filler"), OUTSIDE_UNDO);
     room.undo();
-    expect(room.imagesMap.get(BACKGROUND_IMAGE_ID)).toBe(THREE_MB);
+    expect(room.imagesMap.get(BACKGROUND_IMAGE_ID)).toBe(THREE_FIFTHS);
   });
 
   it("takes back a redo that would overfill the room", () => {
-    room.setBackground(THREE_MB);
+    room.setBackground(THREE_FIFTHS);
     room.undo();
-    fillOutsideUndo(TWO_MB);
+    fillOutsideUndo(TWO_FIFTHS);
     expect(() => room.redo()).toThrow("to bring this back");
     expect(room.imagesMap.has(BACKGROUND_IMAGE_ID)).toBe(false);
   });
@@ -183,11 +185,11 @@ describe("taking back own steps since a depth", () => {
   });
 
   it("clears redo even when the room is too full to take everything back", () => {
-    room.setBackground(THREE_MB);
+    room.setBackground(THREE_FIFTHS);
     const depth = room.undoDepth();
     room.removeBackground();
     room.paintCell(0, 0, "#000");
-    fillOutsideUndo(TWO_MB);
+    fillOutsideUndo(TWO_FIFTHS);
     expect(() => room.undoBackTo(depth)).toThrow("to bring this back");
     expect(room.cellsMap.size).toBe(0);
     room.redo();

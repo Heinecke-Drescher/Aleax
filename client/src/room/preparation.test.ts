@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import * as Y from "yjs";
+import { MAX_ROOM_BYTES } from "../../../shared/roomLimits";
 import { createRoom, type Room } from "./createRoom";
 import { canPrepare, createPreparation } from "./preparation";
 import { emptyMap, parseMap } from "./roomFile";
@@ -127,23 +128,23 @@ describe("preparation", () => {
 
   it("measures images against the shared room", () => {
     live.doc.transact(
-      () => live.imagesMap.set("filler", imageOf(3 * 1024 ** 2)),
+      () => live.imagesMap.set("filler", imageOf(0.6 * MAX_ROOM_BYTES)),
       OUTSIDE_UNDO,
     );
     const preparation = createPreparation(live, sceneId);
     expect(() =>
-      preparation.room.assertSpaceForImage(imageOf(2 * 1024 ** 2)),
+      preparation.room.assertSpaceForImage(imageOf(0.4 * MAX_ROOM_BYTES)),
     ).toThrow(RoomSpaceError);
     expect(() =>
-      preparation.room.assertSpaceForImage(imageOf(1024 ** 2)),
+      preparation.room.assertSpaceForImage(imageOf(0.2 * MAX_ROOM_BYTES)),
     ).not.toThrow();
   });
 
   it("refuses to save what the shared room cannot hold", () => {
     const preparation = createPreparation(live, sceneId);
-    preparation.room.setBackground(imageOf(3 * 1024 ** 2));
+    preparation.room.setBackground(imageOf(0.6 * MAX_ROOM_BYTES));
     live.doc.transact(
-      () => live.imagesMap.set("filler", imageOf(3 * 1024 ** 2)),
+      () => live.imagesMap.set("filler", imageOf(0.6 * MAX_ROOM_BYTES)),
       OUTSIDE_UNDO,
     );
     expect(() => preparation.save()).toThrow(RoomSpaceError);

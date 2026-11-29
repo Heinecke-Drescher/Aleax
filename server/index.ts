@@ -15,11 +15,12 @@ if (!Number.isInteger(port) || port <= 0) {
   throw new Error(`Invalid PORT: ${process.env.PORT}`);
 }
 const dataDirectory = path.resolve(process.env.DATA_DIR ?? "data");
-const MAX_MESSAGE_BYTES = 10 * 1024 ** 2;
+// An import or its undo sends a whole room in one message.
+const MAX_MESSAGE_BYTES = 2 * MAX_ROOM_BYTES;
 const storage = createRoomStorage(path.join(dataDirectory, "rooms"), {
   maxBytes: MAX_ROOM_BYTES,
   // At most 10 GB of rooms, a quarter of the server's disk.
-  maxRooms: 2000,
+  maxRooms: 1000,
 });
 
 // Token images must stay embedded (data:), so other players cannot make
