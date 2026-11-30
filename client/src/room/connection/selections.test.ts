@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { tokenHolders, toSelectedArea, toSelectedTokens } from "./selections";
+
+const area = { x: -50, y: 10, width: 120, height: 0 };
+
+describe("toSelectedArea", () => {
+  const state = { name: "Ann", color: "blue", selection: { area } };
+
+  it("reads a player's selected area", () => {
+    expect(toSelectedArea(7, state)).toEqual({
+      clientId: 7,
+      name: "Ann",
+      color: "blue",
+      area,
+    });
+  });
+
+  it("ignores players without an area", () => {
+    expect(toSelectedArea(7, { name: "Ann", color: "blue" })).toBeNull();
+    expect(toSelectedArea(7, { ...state, selection: null })).toBeNull();
+    expect(
+      toSelectedArea(7, { ...state, selection: { tokens: ["a"] } }),
+    ).toBeNull();
+  });
+
+  it("ignores malformed states", () => {
+    const withArea = (changes: object) => ({
+      ...state,
+      selection: { area: { ...area, ...changes } },
+    });
+    expect(toSelectedArea(7, null)).toBeNull();
+    expect(toSelectedArea(7, { ...state, name: 3 })).toBeNull();
+    expect(toSelectedArea(7, { ...state, color: "plaid" })).toBeNull();
+    expect(toSelectedArea(7, withArea({ x: "1" }))).toBeNull();
+    expect(toSelectedArea(7, withArea({ y: NaN }))).toBeNull();
+    expect(toSelectedArea(7, withArea({ width: undefined }))).toBeNull();
+    expect(toSelectedArea(7, withArea({ height: Infinity }))).toBeNull();
+    expect(toSelectedArea(7, withArea({ width: -1 }))).toBeNull();
+    expect(toSelectedArea(7, withArea({ height: -1 }))).toBeNull();
+  });
+});
+
+describe("toSelectedTokens", () => {
+  const state = { name: "Ann", color: "blue", selection: { tokens: ["a"] } };
+
+  it("reads the tokens a player selected", () => {
+    expect(toSelectedTokens(7, state)).toEqual({
+      color: "blue",
+      tokens: ["a"],
+    });
+  });
+
+  it("ignores players without selected tokens", () => {
+    expect(toSelectedTokens(7, { ...state, selection: null })).toBeNull();
+    expect(toSelectedTokens(7, { ...state, selection: { area } })).toBeNull();
+  });
+
+  it("ignores malformed states", () => {
+    expect(toSelectedTokens(7, null)).toBeNull();
+    expect(toSelectedTokens(7, { ...state, color: "plaid" })).toBeNull();
+    expect(
+      toSelectedTokens(7, { ...state, selection: { tokens: "a" } }),
+    ).toBeNull();
+    expect(
+      toSelectedTokens(7, { ...state, selection: { tokens: ["a", 1] } }),
+    ).toBeNull();
+  });
+});
+
+describe("tokenHolders", () => {
+  it("gives each selected token the color of the first player holding it", () => {
+    const holders = tokenHolders([
+      { color: "red", tokens: ["a", "b"] },
+      { color: "green", tokens: ["b", "c"] },
+    ]);
+    expect(holders).toEqual(
+      new Map([
+        ["a", "red"],
+        ["b", "red"],
+        ["c", "green"],
+      ]),
+    );
+  });
+});

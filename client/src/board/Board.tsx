@@ -1,5 +1,5 @@
 import { Box, useComputedColorScheme, useMantineTheme } from "@mantine/core";
-import { useElementSize, useHotkeys } from "@mantine/hooks";
+import { useElementSize, useHotkeys, useThrottledValue } from "@mantine/hooks";
 import Konva from "konva";
 import type { Group as GroupNode } from "konva/lib/Group";
 import type { Stage as StageNode } from "konva/lib/Stage";
@@ -92,7 +92,13 @@ import {
   useBoardView,
   type CoveredEdges,
 } from "./useBoardView";
-import { useCursorBroadcast } from "./useCursorBroadcast";
+import { CURSOR_INTERVAL_MS, useCursorBroadcast } from "./useCursorBroadcast";
+import { OthersAreas } from "./selection/OthersAreas";
+import {
+  tokenHolders,
+  toSelectedTokens,
+  type SharedSelection,
+} from "../room/connection/selections";
 import { useAwarenessFields } from "../room/connection/useAwarenessFields";
 import { useAwareness } from "../room/connection/useAwareness";
 import { carriedPlaces, toDrag } from "../room/connection/drags";
@@ -195,13 +201,28 @@ export function Board({
   const cursor = useCursorBroadcast(awareness);
   const ownMeasurement = measurement ?? itemDrag.measurement;
   const rulers = useRulers(awareness, ownMeasurement);
+  const ownSelection = useMemo((): SharedSelection | null => {
+    if (area) return { area };
+    return items.tokens.length > 0 ? { tokens: items.tokens } : null;
+  }, [area, items.tokens]);
+  // An area being drawn changes with every pointer move.
+  const sentSelection = useThrottledValue(ownSelection, CURSOR_INTERVAL_MS);
   const shared = useMemo(
-    () => ({ measure: ownMeasurement, drag: itemDrag.tokenDrag }),
-    [ownMeasurement, itemDrag.tokenDrag],
+    () => ({
+      measure: ownMeasurement,
+      drag: itemDrag.tokenDrag,
+      selection: sentSelection,
+    }),
+    [ownMeasurement, itemDrag.tokenDrag, sentSelection],
   );
   useAwarenessFields(awareness, shared);
   const othersDrags = useAwareness(awareness, toDrag);
   const carried = useMemo(() => carriedPlaces(othersDrags), [othersDrags]);
+  const othersSelectedTokens = useAwareness(awareness, toSelectedTokens);
+  const heldBy = useMemo(
+    () => tokenHolders(othersSelectedTokens),
+    [othersSelectedTokens],
+  );
   const isSelecting = activeTool.selectsItems;
   const hoveredToken = useTokenHover(stageRef, isSelecting);
   const input = useBoardInput({
@@ -429,6 +450,7 @@ export function Board({
             {...strokeProps}
           />
           <Texts overFog={false} {...textProps} />
+          <OthersAreas awareness={awareness} />
           <RulerLines rulers={rulers} />
           <Tokens
             listening={isSelecting}
@@ -436,6 +458,7 @@ export function Board({
             selectedIds={items.tokens}
             draggable={input.canDragItems}
             carried={carried}
+            heldBy={heldBy}
             onTokenPress={input.pressItem("tokens")}
             onTokenClick={input.clickItem("tokens")}
             onTokenContextMenu={(token, event) => {
@@ -471,6 +494,7 @@ export function Board({
             area={area}
             draggable={input.canDragItems}
             onMove={selection.moveArea}
+            onDragPointer={input.followDrag}
           />
           {isSynced && !isPreparing && (
             <ThrownDice viewCenter={viewCenter} landings={landings} />

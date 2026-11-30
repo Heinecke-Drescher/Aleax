@@ -5,10 +5,14 @@ import { useOutlineColors } from "./highlight";
 interface DashedFrameProps {
   width: number;
   height: number;
+  // Another player's color instead of the own selection's.
+  color?: string;
 }
 
-export function DashedFrame(size: DashedFrameProps) {
-  const { color, edge } = useOutlineColors();
+export function DashedFrame({ color: playerColor, ...size }: DashedFrameProps) {
+  const outline = useOutlineColors();
+  const color = playerColor ?? outline.color;
+  const { edge } = outline;
 
   return (
     <>

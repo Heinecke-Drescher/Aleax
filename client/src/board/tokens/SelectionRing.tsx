@@ -8,8 +8,18 @@ import {
 } from "../selection/highlight";
 import { useStageZoom } from "../useStageZoom";
 
-export function SelectionRing({ size }: { size: number }) {
-  const { color, edge } = useOutlineColors();
+interface SelectionRingProps {
+  size: number;
+  // Another player's selection: dashed in their color, so it never looks like the own one.
+  color?: string;
+}
+
+export function SelectionRing({
+  size,
+  color: playerColor,
+}: SelectionRingProps) {
+  const outline = useOutlineColors();
+  const { edge } = outline;
   const { groupRef, zoom } = useStageZoom();
   const ring = {
     x: size / 2,
@@ -26,7 +36,12 @@ export function SelectionRing({ size }: { size: number }) {
         stroke={edge}
         strokeWidth={OUTLINE_WIDTH + 2 * OUTLINE_EDGE_WIDTH}
       />
-      <Circle {...ring} stroke={color} strokeWidth={OUTLINE_WIDTH} />
+      <Circle
+        {...ring}
+        stroke={playerColor ?? outline.color}
+        strokeWidth={OUTLINE_WIDTH}
+        dash={playerColor ? [6, 4] : undefined}
+      />
     </Group>
   );
 }

@@ -10,6 +10,8 @@ interface SelectionFrameProps {
   area: IRect | null;
   draggable: boolean;
   onMove: (dx: number, dy: number) => void;
+  // Konva sends the stage no pointer moves while the frame is dragged.
+  onDragPointer: (event: KonvaEventObject<DragEvent>) => void;
 }
 
 function setCursor(event: KonvaEventObject<MouseEvent>, cursor: string) {
@@ -22,6 +24,7 @@ export function SelectionFrame({
   area,
   draggable,
   onMove,
+  onDragPointer,
 }: SelectionFrameProps) {
   const room = useRoom();
 
@@ -41,7 +44,10 @@ export function SelectionFrame({
       draggable={draggable}
       onMouseEnter={(event) => setCursor(event, "move")}
       onMouseLeave={(event) => setCursor(event, "")}
-      onDragMove={(event) => snapToCells(event, area)}
+      onDragMove={(event) => {
+        snapToCells(event, area);
+        onDragPointer(event);
+      }}
       onDragEnd={(event) => {
         const { dx, dy } = snapToCells(event, area);
         // React draws the frame from the selection, so the node goes back first.

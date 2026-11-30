@@ -23,6 +23,7 @@ interface TokenViewProps {
   imageDataUrl: string;
   isHighlighted: boolean;
   isLifted: boolean;
+  heldBy: string | null;
   draggable: boolean;
   onPress: (event: KonvaEventObject<PointerEvent>) => void;
   onClick: (event: KonvaEventObject<PointerEvent>) => void;
@@ -34,6 +35,7 @@ export function TokenView({
   imageDataUrl,
   isHighlighted,
   isLifted,
+  heldBy,
   draggable,
   onPress,
   onClick,
@@ -79,7 +81,11 @@ export function TokenView({
         scaleX={isLifted ? LIFTED : 1}
         scaleY={isLifted ? LIFTED : 1}
       >
-        {isHighlighted && <SelectionRing size={size} />}
+        {isHighlighted ? (
+          <SelectionRing size={size} />
+        ) : (
+          heldBy && <SelectionRing size={size} color={heldBy} />
+        )}
         {/* An image from a file or another player may be broken; the rest of the map keeps working. */}
         {status === "failed" ? (
           <BrokenTokenImage {...imageBox} />

@@ -10,6 +10,8 @@ import { useY } from "../../room/useY";
 import { useFogGuard } from "../../fog/useFogGuard";
 import { hidesMove } from "../../room/connection/measures";
 import { TokenView } from "./TokenView";
+import { useMantineTheme } from "@mantine/core";
+import type { PlayerColor } from "../../room/playerColors";
 
 interface TokensProps {
   listening: boolean;
@@ -18,6 +20,7 @@ interface TokensProps {
   draggable: boolean;
   // Where other players are dragging tokens, shown lifted there like the own ones.
   carried: ReadonlyMap<string, Vector2d>;
+  heldBy: ReadonlyMap<string, PlayerColor>;
   onTokenPress: (id: string, event: KonvaEventObject<PointerEvent>) => void;
   onTokenClick: (id: string, event: KonvaEventObject<PointerEvent>) => void;
   onTokenContextMenu: (
@@ -32,11 +35,15 @@ export function Tokens({
   selectedIds,
   draggable,
   carried,
+  heldBy,
   onTokenPress,
   onTokenClick,
   onTokenContextMenu,
 }: TokensProps) {
   const room = useRoom();
+  const theme = useMantineTheme();
+  const heldColor = (color: PlayerColor | undefined) =>
+    color ? theme.colors[color][6] : null;
   const tokens = useTokens();
   const images = useY(room.imagesMap);
   // A move racing a remove can bring a token back without its image, and
@@ -64,6 +71,7 @@ export function Tokens({
           token={token}
           imageDataUrl={imageDataUrl}
           isLifted={isLifted}
+          heldBy={heldColor(heldBy.get(token.id))}
           draggable={draggable}
           isHighlighted={
             selectedIds.includes(token.id) ||

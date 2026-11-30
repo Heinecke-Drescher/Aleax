@@ -3,7 +3,7 @@ import type { Vector2d } from "konva/lib/types";
 import { useEffect } from "react";
 import type { Awareness } from "../room/connection/connectRoom";
 
-const CURSOR_INTERVAL_MS = 50;
+export const CURSOR_INTERVAL_MS = 50;
 
 export function useCursorBroadcast(awareness: Awareness | null) {
   const send = useThrottledCallback(
