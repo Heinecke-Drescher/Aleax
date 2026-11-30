@@ -217,6 +217,10 @@ export function Board({
     if (input.pansInsteadOfDragging(event, isStroke)) return;
     itemDrag.start(event);
   }
+  function moveItemDrag(event: KonvaEventObject<DragEvent>) {
+    itemDrag.move(event);
+    input.followDrag(event);
+  }
   const clipboard = useClipboard({
     room,
     selection,
@@ -416,7 +420,7 @@ export function Board({
         </Layer>
         <Layer
           onDragStart={startItemDrag}
-          onDragMove={itemDrag.move}
+          onDragMove={moveItemDrag}
           onDragEnd={itemDrag.end}
         >
           <Strokes
@@ -442,7 +446,7 @@ export function Board({
         {/* Its own layer, so the fog is not redrawn with every cursor move. Players' strokes stay visible on top. */}
         <Layer
           onDragStart={startItemDrag}
-          onDragMove={itemDrag.move}
+          onDragMove={moveItemDrag}
           onDragEnd={itemDrag.end}
         >
           <FogOfWar />

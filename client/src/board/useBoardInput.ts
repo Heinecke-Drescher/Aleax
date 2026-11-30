@@ -125,6 +125,14 @@ export function useBoardInput({
     moveTo(event, [pointerOnMap(event)]);
   }
 
+  // Konva sends the stage no pointer moves while an item is dragged, only dragmove.
+  // The tool stays out of it; the cursor follows for the others.
+  function followDrag(event: KonvaEventObject<DragEvent>) {
+    const point = pointerOnMap(event);
+    lastPointer.current = point;
+    cursor.move(point);
+  }
+
   function moveTo(event: KonvaEventObject<MouseEvent>, points: Vector2d[]) {
     const last = points.at(-1);
     if (!last) throw new Error("Pointer move without a point");
@@ -253,6 +261,7 @@ export function useBoardInput({
     lastPointer,
     canDragItems: !areFingersLocked,
     followPointer,
+    followDrag,
     endTool,
     dropTool,
     isLockedFinger,
