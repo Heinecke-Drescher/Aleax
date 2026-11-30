@@ -52,6 +52,42 @@ describe("cellsAlong", () => {
     ]);
   });
 
+  it.each([
+    [
+      { x: 12.3, y: 41.7 },
+      { x: 461.9, y: 203.4 },
+    ],
+    [
+      { x: 288.2, y: 471.6 },
+      { x: 203.7, y: 18.9 },
+    ],
+    [
+      { x: -61.4, y: 33.3 },
+      { x: -377.7, y: -142.6 },
+    ],
+    [
+      { x: 25.5, y: -10.1 },
+      { x: 147.3, y: -433.2 },
+    ],
+  ])("finds the same cells as many points along the line", (from, to) => {
+    // Points on a line through a corner jump across it, where cellsAlong adds a cell.
+    const sampled: { x: number; y: number }[] = [];
+    for (let i = 0; i <= 20000; i++) {
+      const t = i / 20000;
+      const cell = {
+        x: Math.floor((from.x + (to.x - from.x) * t) / CELL_SIZE),
+        y: Math.floor((from.y + (to.y - from.y) * t) / CELL_SIZE),
+      };
+      const last = sampled.at(-1);
+      if (last?.x === cell.x && last.y === cell.y) continue;
+      if (last) {
+        expect(Math.abs(cell.x - last.x) + Math.abs(cell.y - last.y)).toBe(1);
+      }
+      sampled.push(cell);
+    }
+    expect(cellsAlong(from, to)).toEqual(sampled);
+  });
+
   it("ends in the cell of the end point", () => {
     const cells = cellsAlong({ x: 3, y: 7 }, { x: 487.3, y: 91.9 });
     expect(cells.at(-1)).toEqual({ x: 9, y: 1 });

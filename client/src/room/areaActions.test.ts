@@ -66,10 +66,11 @@ describe("texts in area actions", () => {
     room.addText(TRAP);
     const clip = room.copyArea({ x: 90, y: 90, width: 20, height: 20 });
     expect(clip.texts).toEqual([TRAP]);
-    const pasted = room.paste(clip, 50, 0, true);
+    const pasted = room.paste(clip, 50, 30, true);
     expect(textOf(pasted.texts[0])).toMatchObject({
       ...TRAP,
       x: 150,
+      y: 130,
       overFog: true,
     });
   });

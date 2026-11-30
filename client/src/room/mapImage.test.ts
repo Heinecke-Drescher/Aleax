@@ -74,7 +74,8 @@ describe("map image", () => {
   it("removes the image but keeps the map size", () => {
     setImageOnMap();
     room.removeMapImage();
-    expect(mapImage()).toBeNull();
+    expect(room.imagesMap.has(MAP_IMAGE_KEY)).toBe(false);
+    expect(room.mapImageMap.has(MAP_IMAGE_PLACE_KEY)).toBe(false);
     expect(room.mapBounds()).toEqual({ x: 0, y: 0, columns: 24, rows: 16 });
   });
 

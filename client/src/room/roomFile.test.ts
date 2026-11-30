@@ -152,9 +152,11 @@ describe("map files", () => {
     const file = validFile();
     const other = createRoom(new Y.Doc());
     other.paintCell(5, 5, "#0000ff");
+    other.addStroke("#0000ff", [500, 500, 510, 510]);
     other.addToken("Orc", "data:image/webp;base64,BBBB", { x: 0, y: 0 });
     other.importMap(file);
     expect(other.cellsMap.has("5,5")).toBe(false);
+    expect(other.exportMap().strokes).toEqual(file.strokes);
     expect(
       Array.from(other.tokensMap.keys(), (id) => tokenOf(other, id).name),
     ).toEqual(["Goblin"]);
