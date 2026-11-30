@@ -109,21 +109,23 @@ describe("preparation", () => {
 
   it("does not prepare the scene on the map", () => {
     expect(canPrepare(live, liveSceneId)).toBe(false);
-    expect(() => createPreparation(live, liveSceneId)).toThrow();
+    expect(() => createPreparation(live, liveSceneId)).toThrow(
+      "cannot be prepared",
+    );
   });
 
   it("stops saving when the scene is deleted", () => {
     const preparation = createPreparation(live, sceneId);
     live.deleteScene(sceneId);
     expect(preparation.canSave()).toBe(false);
-    expect(() => preparation.save()).toThrow();
+    expect(() => preparation.save()).toThrow("cannot be saved");
   });
 
   it("stops saving when the scene is put on the map", () => {
     const preparation = createPreparation(live, sceneId);
     live.switchScene(sceneId);
     expect(preparation.canSave()).toBe(false);
-    expect(() => preparation.save()).toThrow();
+    expect(() => preparation.save()).toThrow("cannot be saved");
   });
 
   it("measures images against the shared room", () => {
