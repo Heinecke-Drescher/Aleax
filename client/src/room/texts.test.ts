@@ -121,6 +121,7 @@ describe("texts", () => {
     ["no id", HELLO],
     ["a number as words", { ...HELLO, id: "a", text: 5 }],
     ["a negative width", { ...HELLO, id: "a", width: -1 }],
+    ["a color that is no text", { ...HELLO, id: "a", color: 3 }],
     ["an unknown font size", { ...HELLO, id: "a", fontSize: 30 }],
     ["no font size", { ...HELLO, id: "a", fontSize: undefined }],
     [

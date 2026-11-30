@@ -88,11 +88,18 @@ describe("marks", () => {
         { ...NEW_MARK, text: "x".repeat(MAX_MARK_LENGTH + 1) },
         { ...NEW_MARK, icon: "dragon" },
         { ...NEW_MARK, color: "red" },
+        { ...NEW_MARK, text: ["Target"] },
         3,
+        null,
         { ...NEW_MARK, text: "Target", extra: true },
       ],
     });
     expect(tokenMarks(onlyToken())).toEqual([{ ...NEW_MARK, text: "Target" }]);
+  });
+
+  it("reads at most the allowed number of marks from other players' data", () => {
+    const marks = Array.from({ length: MAX_MARKS + 1 }, () => NEW_MARK);
+    expect(tokenMarks({ marks })).toHaveLength(MAX_MARKS);
   });
 
   it("keeps the marks of a duplicate and a pasted copy", () => {

@@ -251,20 +251,38 @@ describe("map files", () => {
     expect(other.mapImageMap.size).toBe(0);
   });
 
-  it.each<[string, (file: MapFile) => unknown]>([
-    ["another app", (file) => ({ ...file, app: "other" })],
-    ["a newer version", (file) => ({ ...file, version: 2 })],
+  it.each<[string, (file: MapFile) => unknown, string]>([
+    ["another app", (file) => ({ ...file, app: "other" }), "not made by Aleax"],
+    [
+      "a newer version",
+      (file) => ({ ...file, version: 2 }),
+      "unknown version 2",
+    ],
     [
       "an invalid map size",
       (file) => ({ ...file, bounds: { x: 0, y: 0, columns: 3, rows: 20 } }),
+      "map size",
     ],
     [
       "a cell off the map",
       (file) => ({ ...file, cells: [{ x: 99, y: 0, color: "#000" }] }),
+      "cell off the map",
+    ],
+    [
+      "a cell between two cells",
+      (file) => ({ ...file, cells: [{ x: 1.5, y: 0, color: "#000" }] }),
+      "cell",
+    ],
+    ["a cell that is nothing", (file) => ({ ...file, cells: [null] }), "cell"],
+    [
+      "a cell color that is no text",
+      (file) => ({ ...file, cells: [{ x: 1, y: 0, color: 3 }] }),
+      "cell color",
     ],
     [
       "a stroke with an odd point list",
       (file) => ({ ...file, strokes: [{ color: "#000", points: [0, 0, 1] }] }),
+      "stroke",
     ],
     [
       "a stroke closed by something other than true",
@@ -272,6 +290,7 @@ describe("map files", () => {
         ...file,
         strokes: [{ color: "#000", points: [0, 0, 1, 1], closed: "yes" }],
       }),
+      "stroke",
     ],
     [
       "a shape of unknown kind",
@@ -281,6 +300,7 @@ describe("map files", () => {
           { ...RECTANGLE_STROKE, shape: { ...RECTANGLE, kind: "hexagon" } },
         ],
       }),
+      "stroke",
     ],
     [
       "a shape without size",
@@ -290,6 +310,7 @@ describe("map files", () => {
           { ...RECTANGLE_STROKE, shape: { ...RECTANGLE, to: RECTANGLE.from } },
         ],
       }),
+      "stroke",
     ],
     [
       "a shape too large to draw",
@@ -306,10 +327,12 @@ describe("map files", () => {
           },
         ],
       }),
+      "stroke",
     ],
     [
       "a token too large",
       (file) => ({ ...file, tokens: [{ ...file.tokens[0], size: 11 }] }),
+      "token size",
     ],
     [
       "a token with an image from the web",
@@ -317,6 +340,25 @@ describe("map files", () => {
         ...file,
         tokens: [{ ...file.tokens[0], image: "https://example.com/a.png" }],
       }),
+      "token image",
+    ],
+    [
+      "a token image that is no text",
+      (file) => ({ ...file, tokens: [{ ...file.tokens[0], image: 3 }] }),
+      "token image",
+    ],
+    [
+      "a token name that is no text",
+      (file) => ({ ...file, tokens: [{ ...file.tokens[0], name: 3 }] }),
+      "token name",
+    ],
+    [
+      "a large token reaching over the edge",
+      (file) => ({
+        ...file,
+        tokens: [{ ...file.tokens[0], x: 17, y: 0, size: 2 }],
+      }),
+      "token off the map",
     ],
     [
       "an unknown effect",
@@ -324,14 +366,17 @@ describe("map files", () => {
         ...file,
         tokens: [{ ...file.tokens[0], effects: ["flying"] }],
       }),
+      "token effects",
     ],
     [
       "marks that are no list",
       (file) => ({ ...file, tokens: [{ ...file.tokens[0], marks: "Target" }] }),
+      "token marks",
     ],
     [
       "a mark without text",
       (file) => ({ ...file, tokens: [{ ...file.tokens[0], marks: [3] }] }),
+      "token mark",
     ],
     [
       "a mark that is too long",
@@ -344,6 +389,7 @@ describe("map files", () => {
           },
         ],
       }),
+      "token mark",
     ],
     [
       "a mark with an unknown icon",
@@ -353,6 +399,7 @@ describe("map files", () => {
           { ...file.tokens[0], marks: [{ ...NEW_MARK, icon: "dragon" }] },
         ],
       }),
+      "token mark",
     ],
     [
       "a mark with an unknown color",
@@ -360,6 +407,7 @@ describe("map files", () => {
         ...file,
         tokens: [{ ...file.tokens[0], marks: [{ ...NEW_MARK, color: "red" }] }],
       }),
+      "token mark",
     ],
     [
       "too many marks",
@@ -375,6 +423,7 @@ describe("map files", () => {
           },
         ],
       }),
+      "token marks",
     ],
     [
       "a token without marks",
@@ -382,18 +431,29 @@ describe("map files", () => {
         ...file,
         tokens: [{ ...file.tokens[0], marks: undefined }],
       }),
+      "token marks",
     ],
-    ["fog off the map", (file) => ({ ...file, fog: [{ x: -10, y: 0 }] })],
-    ["no texts", (file) => ({ ...file, texts: undefined })],
-    ["no map image", (file) => ({ ...file, mapImage: undefined })],
-    ["texts that are no list", (file) => ({ ...file, texts: "Hello" })],
+    [
+      "fog off the map",
+      (file) => ({ ...file, fog: [{ x: -10, y: 0 }] }),
+      "fog off the map",
+    ],
+    ["no texts", (file) => ({ ...file, texts: undefined }), "texts"],
+    ["no map image", (file) => ({ ...file, mapImage: undefined }), "map image"],
+    [
+      "texts that are no list",
+      (file) => ({ ...file, texts: "Hello" }),
+      "texts",
+    ],
     [
       "a text without words",
       (file) => ({ ...file, texts: [{ ...TEXT, text: "" }] }),
+      "text",
     ],
     [
       "a text without size",
       (file) => ({ ...file, texts: [{ ...TEXT, width: 0 }] }),
+      "text",
     ],
     [
       "a map image from the web",
@@ -401,6 +461,7 @@ describe("map files", () => {
         ...file,
         mapImage: { image: "https://example.com/map.png", place: PLACE },
       }),
+      "map image",
     ],
     [
       "a map image of invalid size",
@@ -408,14 +469,18 @@ describe("map files", () => {
         ...file,
         mapImage: { image: IMAGE, place: { ...PLACE, height: 0 } },
       }),
+      "map image place",
     ],
     [
       "a map image without place",
       (file) => ({ ...file, mapImage: { image: IMAGE } }),
+      "map image place",
     ],
-  ])("rejects a file with %s", (_, change) => {
+  ])("rejects a file with %s", (_, change, reason) => {
     const json = JSON.stringify(change(validFile()));
-    expect(() => parseMapFile(json)).toThrow("not a valid map file");
+    expect(() => parseMapFile(json)).toThrow(
+      `This is not a valid map file (${reason}).`,
+    );
   });
 
   it("keeps only the known fields of the map size and image place", () => {
@@ -431,7 +496,19 @@ describe("map files", () => {
   });
 
   it("rejects files that are no JSON", () => {
-    expect(() => parseMapFile("not json")).toThrow("not a valid map file");
+    expect(() => parseMapFile("not json")).toThrow(
+      "This is not a valid map file (no JSON).",
+    );
+  });
+
+  it("accepts a token with the most marks allowed", () => {
+    const file = validFile();
+    const marks = Array.from({ length: MAX_MARKS }, () => NEW_MARK);
+    const json = JSON.stringify({
+      ...file,
+      tokens: [{ ...file.tokens[0], marks }],
+    });
+    expect(parseMapFile(json).tokens[0]?.marks).toHaveLength(MAX_MARKS);
   });
 
   it("rejects files too large to read", () => {

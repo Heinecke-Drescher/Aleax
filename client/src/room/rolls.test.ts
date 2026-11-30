@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import * as Y from "yjs";
 import { createRoom, type Room } from "./createRoom";
-import { rollColor, rollPath, validRoll } from "./rolls";
+import { MAX_PATH_POINTS, rollColor, rollPath, validRoll } from "./rolls";
 
 const SPOT = { x: 120, y: 80 };
 
@@ -67,9 +67,18 @@ describe("rolls", () => {
     expect(rollPath(someRoll)).toBeNull();
     expect(rollPath({ ...someRoll, path: [0, 0] })).toBeNull();
     expect(rollPath({ ...someRoll, path: [0, 0, 10] })).toBeNull();
+    expect(rollPath({ ...someRoll, path: [0, 0, 10, 20, 30] })).toBeNull();
     expect(rollPath({ ...someRoll, path: [0, 0, NaN, 1] })).toBeNull();
     expect(rollPath({ ...someRoll, path: new Array(40).fill(1) })).toBeNull();
     expect(rollPath({ ...someRoll, path: "0,0,1,1" })).toBeNull();
+  });
+
+  it("accepts a path of the most points allowed, but not one more", () => {
+    const path = (points: number) => new Array(points * 2).fill(1);
+    expect(rollPath({ path: path(MAX_PATH_POINTS) })).toHaveLength(
+      MAX_PATH_POINTS * 2,
+    );
+    expect(rollPath({ path: path(MAX_PATH_POINTS + 1) })).toBeNull();
   });
 
   it("keeps only the latest 50 rolls", () => {
@@ -97,7 +106,17 @@ describe("rolls from other players", () => {
     expect(validRoll(roll)).toEqual(ROLL);
   });
 
+  it("keeps a valid path", () => {
+    const path = [0, 0, 10, 20];
+    expect(validRoll({ ...ROLL, path })).toEqual({ ...ROLL, path });
+  });
+
+  it.each([1, 20])("accepts a result of %i on a d20", (value) => {
+    expect(validRoll({ ...ROLL, value })).toEqual({ ...ROLL, value });
+  });
+
   it.each<[string, unknown]>([
+    ["nothing", null],
     ["no object", 17],
     ["no id", { ...ROLL, id: undefined }],
     ["a player that is no text", { ...ROLL, player: { name: "Anna" } }],

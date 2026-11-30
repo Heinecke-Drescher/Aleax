@@ -5,6 +5,7 @@ import {
   clampCellToMap,
   clampToMap,
   dropCells,
+  isValidMapBounds,
   mapRect,
   MAX_MAP_CELLS,
   MIN_MAP_CELLS,
@@ -225,4 +226,22 @@ describe("nearestFreeSquare", () => {
     const tokens = [first, square(1, 0)];
     expect(nearestFreeSquare(first, tokens, tinyMap)).toBeNull();
   });
+});
+
+describe("isValidMapBounds", () => {
+  const bounds = { x: 0, y: 0, columns: 20, rows: 20 };
+
+  it.each([MIN_MAP_CELLS, MAX_MAP_CELLS])("accepts %i cells", (cells) => {
+    expect(isValidMapBounds({ ...bounds, columns: cells, rows: cells })).toBe(
+      true,
+    );
+  });
+
+  it.each([MIN_MAP_CELLS - 1, MAX_MAP_CELLS + 1])(
+    "rejects %i cells",
+    (cells) => {
+      expect(isValidMapBounds({ ...bounds, columns: cells })).toBe(false);
+      expect(isValidMapBounds({ ...bounds, rows: cells })).toBe(false);
+    },
+  );
 });

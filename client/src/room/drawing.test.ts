@@ -135,6 +135,7 @@ describe("strokes from other players", () => {
     ["points that are no list", { ...LINE, points: "0,0,10,10" }],
     ["a single point", { ...LINE, points: [0, 0] }],
     ["an odd point list", { ...LINE, points: [0, 0, 10] }],
+    ["a long odd point list", { ...LINE, points: [0, 0, 10, 10, 20] }],
     ["a point that is no number", { ...LINE, points: [0, 0, 10, NaN] }],
     ["above the fog by something other than true", { ...LINE, overFog: 1 }],
     ["closed by something other than true", { ...LINE, closed: "yes" }],

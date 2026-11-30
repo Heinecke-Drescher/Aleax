@@ -6,7 +6,7 @@ import type { Roll, RoomStore } from "./roomStore";
 import { isFiniteNumber, isInteger, isRecord } from "./typeGuards";
 
 const MAX_ROLLS = 50;
-const MAX_PATH_POINTS = 16;
+export const MAX_PATH_POINTS = 16;
 
 export function rollColor(roll: Roll): PlayerColor | "gray" {
   return roll.color ?? "gray";
