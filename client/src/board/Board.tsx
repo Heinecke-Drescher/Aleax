@@ -34,6 +34,7 @@ import type { HeldToken } from "../tokens/holdTokens";
 import { useBackgroundImage } from "../room/useBackgroundImage";
 import { cursorArrowCss } from "./cursorArrow";
 import { Cursors } from "./Cursors";
+import { Measures } from "./Measures";
 import { Pings } from "./Pings";
 import { BackgroundImage } from "./map/BackgroundImage";
 import { Cells } from "./map/Cells";
@@ -92,6 +93,7 @@ import {
   type CoveredEdges,
 } from "./useBoardView";
 import { useCursorBroadcast } from "./useCursorBroadcast";
+import { useMeasureBroadcast } from "./useMeasureBroadcast";
 import { useFitOnNewMap } from "./useFitOnNewMap";
 import { usePingBroadcast } from "./usePingBroadcast";
 import { useBoardDrops } from "./useBoardDrops";
@@ -189,6 +191,8 @@ export function Board({
   } = useBoardView(room, stageRef, covered);
   const axisShift = fittedAxisShift(covered);
   const cursor = useCursorBroadcast(awareness);
+  const ownMeasurement = measurement ?? itemDrag.measurement;
+  useMeasureBroadcast(awareness, ownMeasurement);
   const isSelecting = activeTool.selectsItems;
   const hoveredToken = useTokenHover(stageRef, isSelecting);
   const input = useBoardInput({
@@ -471,10 +475,11 @@ export function Board({
             />
           )}
           <DistanceMeasure
-            measurement={measurement ?? itemDrag.measurement}
+            measurement={ownMeasurement}
             color={theme.colors[player.color][6]}
           />
           {heldClip && <HeldTokensPreview clip={heldClip} ref={heldPreview} />}
+          <Measures awareness={awareness} />
           <Pings awareness={awareness} />
           <Cursors awareness={awareness} />
         </Layer>
