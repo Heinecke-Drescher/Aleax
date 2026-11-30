@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Square } from "../grid";
-import { hidesMeasure, toMeasure } from "./measures";
+import { hidesMove, toMeasure } from "./measures";
 
 describe("toMeasure", () => {
   const measure = { from: { x: -2, y: 3 }, to: { x: 4, y: 3 }, size: 2 };
@@ -47,7 +47,7 @@ describe("toMeasure", () => {
   });
 });
 
-describe("hidesMeasure", () => {
+describe("hidesMove", () => {
   const measure = { from: { x: 0, y: 0 }, to: { x: 5, y: 1 }, size: 2 };
   const hidingOnly =
     (hidden: Square) =>
@@ -55,20 +55,12 @@ describe("hidesMeasure", () => {
       x === hidden.x && y === hidden.y && size === hidden.size;
 
   it("hides a ruler whose start or end square is hidden", () => {
-    expect(hidesMeasure(hidingOnly({ x: 0, y: 0, size: 2 }), measure)).toBe(
-      true,
-    );
-    expect(hidesMeasure(hidingOnly({ x: 5, y: 1, size: 2 }), measure)).toBe(
-      true,
-    );
+    expect(hidesMove(hidingOnly({ x: 0, y: 0, size: 2 }), measure)).toBe(true);
+    expect(hidesMove(hidingOnly({ x: 5, y: 1, size: 2 }), measure)).toBe(true);
   });
 
   it("shows a ruler with both ends visible", () => {
-    expect(hidesMeasure(hidingOnly({ x: 2, y: 0, size: 2 }), measure)).toBe(
-      false,
-    );
-    expect(hidesMeasure(hidingOnly({ x: 0, y: 0, size: 1 }), measure)).toBe(
-      false,
-    );
+    expect(hidesMove(hidingOnly({ x: 2, y: 0, size: 2 }), measure)).toBe(false);
+    expect(hidesMove(hidingOnly({ x: 0, y: 0, size: 1 }), measure)).toBe(false);
   });
 });

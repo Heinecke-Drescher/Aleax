@@ -18,6 +18,7 @@ import { liftTokens } from "../tokens/liftTokens";
 import { clientPoint, FINGER_OFFSET, isFinger } from "../../finger";
 import { screenPointOnMap } from "../dropPoint";
 import { endAboveFinger, tokenLift } from "../tools/fingerOffset";
+import type { CarriedToken, TokenDrag } from "../../room/connection/drags";
 import type { Measurement } from "../tools/measurement";
 import { cellOffset, roundToCells, squaresBounds } from "./selection";
 
@@ -30,6 +31,7 @@ interface Drag {
   others: { node: Node; start: Vector2d }[];
   lift: ReturnType<typeof liftTokens>;
   grabbedToken: Square | null;
+  carried: CarriedToken[];
   // Read at the start, as a drag stopped by a second finger ends without an event.
   byFinger: boolean;
   fingerLift: number;
@@ -40,6 +42,7 @@ interface Drag {
 export function useItemDrag(room: Room, selected: Items) {
   const drag = useRef<Drag | null>(null);
   const [measurement, setMeasurement] = useState<Measurement | null>(null);
+  const [tokenDrag, setTokenDrag] = useState<TokenDrag | null>(null);
   const fogGuard = useFogGuard();
   const reducesMotion = useReducedMotion(undefined, {
     getInitialValueInEffect: false,
@@ -79,6 +82,7 @@ export function useItemDrag(room: Room, selected: Items) {
       others: others.map((other) => ({ node: other, start: other.position() })),
       lift: liftTokens([node, ...others], reducesMotion),
       grabbedToken,
+      carried: tokens.map(({ id, x, y }) => ({ id, x, y })),
       byFinger,
       // Konva hands the press that started the drag, where the finger holds the item.
       fingerLift:
@@ -151,6 +155,28 @@ export function useItemDrag(room: Room, selected: Items) {
     const { dx, dy } = current().shown;
     placeAll(event, dx, dy);
     measure(dx, dy);
+    follow(dx, dy);
+  }
+
+  // Tokens move by whole cells, so this changes only when they reach another cell.
+  function follow(dx: number, dy: number) {
+    const { carried } = current();
+    if (carried.length === 0 || (dx === 0 && dy === 0)) {
+      setTokenDrag(null);
+      return;
+    }
+    const tokens = carried.map(({ id, x, y }) => ({
+      id,
+      x: x + dx / CELL_SIZE,
+      y: y + dy / CELL_SIZE,
+    }));
+    setTokenDrag((shown) =>
+      shown?.tokens.every(
+        ({ x, y }, i) => x === tokens[i]?.x && y === tokens[i]?.y,
+      )
+        ? shown
+        : { tokens },
+    );
   }
 
   function measure(dx: number, dy: number) {
@@ -184,6 +210,8 @@ export function useItemDrag(room: Room, selected: Items) {
     lift.drop();
     drag.current = null;
     setMeasurement(null);
+    // Sent to the others after the move below, so the token never jumps back to the start for them.
+    setTokenDrag(null);
     if (reachesFog(items, dx, dy)) return;
     room.moveItems(items, dx, dy);
   }
@@ -215,5 +243,5 @@ export function useItemDrag(room: Room, selected: Items) {
     );
   }
 
-  return { start, move, end, measurement };
+  return { start, move, end, measurement, tokenDrag };
 }

@@ -30,8 +30,8 @@ export function toMeasure(clientId: number, state: unknown): Measure | null {
   return { clientId, color, from, to, size };
 }
 
-// A ruler ending under the fog would show players where a hidden token goes.
-export function hidesMeasure(
+// A ruler or dragged token ending under the fog would show players where a hidden token goes.
+export function hidesMove(
   hidesSquare: (square: Square) => boolean,
   { from, to, size }: Pick<Measure, "from" | "to" | "size">,
 ) {

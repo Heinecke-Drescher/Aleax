@@ -16,11 +16,13 @@ import { TokenRim } from "./TokenRim";
 import { TokenBadges } from "./TokenBadges";
 import { TokenNameLabel } from "./TokenNameLabel";
 import { TOKEN_BODY_NAME, TOKEN_NAME } from "./tokenNodes";
+import { LIFTED } from "./liftTokens";
 
 interface TokenViewProps {
   token: Token;
   imageDataUrl: string;
   isHighlighted: boolean;
+  isLifted: boolean;
   draggable: boolean;
   onPress: (event: KonvaEventObject<PointerEvent>) => void;
   onClick: (event: KonvaEventObject<PointerEvent>) => void;
@@ -31,6 +33,7 @@ export function TokenView({
   token,
   imageDataUrl,
   isHighlighted,
+  isLifted,
   draggable,
   onPress,
   onClick,
@@ -72,6 +75,9 @@ export function TokenView({
         y={size / 2}
         offsetX={size / 2}
         offsetY={size / 2}
+        // Only set for tokens other players drag; liftTokens scales the own ones while dragged.
+        scaleX={isLifted ? LIFTED : 1}
+        scaleY={isLifted ? LIFTED : 1}
       >
         {isHighlighted && <SelectionRing size={size} />}
         {/* An image from a file or another player may be broken; the rest of the map keeps working. */}

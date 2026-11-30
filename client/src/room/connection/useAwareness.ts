@@ -9,13 +9,14 @@ export function useAwareness<T>(
   read: (clientId: number, state: unknown) => T | null,
 ) {
   const snapshot = useRef<T[] | null>(null);
+  const isStale = useRef(true);
 
   const subscribe = useCallback(
     (onChange: () => void) => {
-      snapshot.current = null;
+      isStale.current = true;
       if (!awareness) return () => {};
       const handleChange = () => {
-        snapshot.current = null;
+        isStale.current = true;
         onChange();
       };
       awareness.on("change", handleChange);
@@ -26,11 +27,17 @@ export function useAwareness<T>(
 
   function getSnapshot(): T[] {
     if (!awareness) return NOTHING;
-    snapshot.current ??= Array.from(awareness.getStates())
+    if (!isStale.current && snapshot.current) return snapshot.current;
+    isStale.current = false;
+    const next = Array.from(awareness.getStates())
       .filter(([clientId]) => clientId !== awareness.clientID)
       .map(([clientId, state]) => read(clientId, state))
       .filter((value) => value !== null);
-    return snapshot.current;
+    // Every cursor move changes the awareness; what this reads mostly stays the same.
+    const kept = snapshot.current;
+    if (kept && JSON.stringify(kept) === JSON.stringify(next)) return kept;
+    snapshot.current = next;
+    return next;
   }
 
   return useSyncExternalStore(subscribe, getSnapshot);

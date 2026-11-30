@@ -93,7 +93,9 @@ import {
   type CoveredEdges,
 } from "./useBoardView";
 import { useCursorBroadcast } from "./useCursorBroadcast";
-import { useMeasureBroadcast } from "./useMeasureBroadcast";
+import { useAwarenessField } from "../room/connection/useAwarenessField";
+import { useAwareness } from "../room/connection/useAwareness";
+import { carriedPlaces, toDrag } from "../room/connection/drags";
 import { useFitOnNewMap } from "./useFitOnNewMap";
 import { usePingBroadcast } from "./usePingBroadcast";
 import { useBoardDrops } from "./useBoardDrops";
@@ -192,7 +194,10 @@ export function Board({
   const axisShift = fittedAxisShift(covered);
   const cursor = useCursorBroadcast(awareness);
   const ownMeasurement = measurement ?? itemDrag.measurement;
-  useMeasureBroadcast(awareness, ownMeasurement);
+  useAwarenessField(awareness, "measure", ownMeasurement);
+  useAwarenessField(awareness, "drag", itemDrag.tokenDrag);
+  const othersDrags = useAwareness(awareness, toDrag);
+  const carried = useMemo(() => carriedPlaces(othersDrags), [othersDrags]);
   const isSelecting = activeTool.selectsItems;
   const hoveredToken = useTokenHover(stageRef, isSelecting);
   const input = useBoardInput({
@@ -421,6 +426,7 @@ export function Board({
             selection={area}
             selectedIds={items.tokens}
             draggable={input.canDragItems}
+            carried={carried}
             onTokenPress={input.pressItem("tokens")}
             onTokenClick={input.clickItem("tokens")}
             onTokenContextMenu={(token, event) => {

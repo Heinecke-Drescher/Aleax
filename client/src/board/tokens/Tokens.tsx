@@ -1,5 +1,5 @@
 import type { KonvaEventObject } from "konva/lib/Node";
-import type { IRect } from "konva/lib/types";
+import type { IRect, Vector2d } from "konva/lib/types";
 import { Group } from "react-konva";
 import { isTouchedBy } from "../../room/areaActions";
 import type { Token } from "../../room/roomStore";
@@ -7,6 +7,8 @@ import { embeddedImage } from "../../room/tokens";
 import { useRoom } from "../../room/RoomContext";
 import { useTokens } from "../../room/useTokens";
 import { useY } from "../../room/useY";
+import { useFogGuard } from "../../fog/useFogGuard";
+import { hidesMove } from "../../room/connection/measures";
 import { TokenView } from "./TokenView";
 
 interface TokensProps {
@@ -14,6 +16,8 @@ interface TokensProps {
   selection: IRect | null;
   selectedIds: readonly string[];
   draggable: boolean;
+  // Where other players are dragging tokens, shown lifted there like the own ones.
+  carried: ReadonlyMap<string, Vector2d>;
   onTokenPress: (id: string, event: KonvaEventObject<PointerEvent>) => void;
   onTokenClick: (id: string, event: KonvaEventObject<PointerEvent>) => void;
   onTokenContextMenu: (
@@ -27,6 +31,7 @@ export function Tokens({
   selection,
   selectedIds,
   draggable,
+  carried,
   onTokenPress,
   onTokenClick,
   onTokenContextMenu,
@@ -36,18 +41,29 @@ export function Tokens({
   const images = useY(room.imagesMap);
   // A move racing a remove can bring a token back without its image, and
   // only embedded images are shown so no one can inject third-party URLs.
+  const { hidesSquare } = useFogGuard();
   const shown = tokens.flatMap((token) => {
     const imageDataUrl = embeddedImage(images[token.imageId]);
-    return imageDataUrl ? [{ token, imageDataUrl }] : [];
+    if (!imageDataUrl) return [];
+    const to = carried.get(token.id);
+    const isLifted =
+      to !== undefined &&
+      !hidesMove(hidesSquare, { from: token, to, size: token.size });
+    return [
+      { token: isLifted ? { ...token, ...to } : token, imageDataUrl, isLifted },
+    ];
   });
+  // Lifted tokens lie on top, as the own ones do while dragged.
+  shown.sort((a, b) => Number(a.isLifted) - Number(b.isLifted));
 
   return (
     <Group listening={listening}>
-      {shown.map(({ token, imageDataUrl }) => (
+      {shown.map(({ token, imageDataUrl, isLifted }) => (
         <TokenView
           key={token.id}
           token={token}
           imageDataUrl={imageDataUrl}
+          isLifted={isLifted}
           draggable={draggable}
           isHighlighted={
             selectedIds.includes(token.id) ||
