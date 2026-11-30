@@ -34,7 +34,6 @@ import type { HeldToken } from "../tokens/holdTokens";
 import { useBackgroundImage } from "../room/useBackgroundImage";
 import { cursorArrowCss } from "./cursorArrow";
 import { Cursors } from "./Cursors";
-import { Measures } from "./Measures";
 import { Pings } from "./Pings";
 import { BackgroundImage } from "./map/BackgroundImage";
 import { Cells } from "./map/Cells";
@@ -75,7 +74,8 @@ import { isOnToken } from "./tokens/tokenNodes";
 import { Tokens } from "./tokens/Tokens";
 import { useTokenMenu } from "./tokens/useTokenMenu";
 import { Toolbar } from "./Toolbar";
-import { DistanceMeasure } from "./tools/DistanceMeasure";
+import { RulerLabels, RulerLines } from "./tools/DistanceMeasure";
+import { useRulers } from "./useRulers";
 import { FogFrame } from "./tools/FogFrame";
 import { usePlaceTool } from "./tools/place";
 import { ShapePreview } from "./tools/ShapePreview";
@@ -195,6 +195,7 @@ export function Board({
   const cursor = useCursorBroadcast(awareness);
   const ownMeasurement = measurement ?? itemDrag.measurement;
   useAwarenessField(awareness, "measure", ownMeasurement);
+  const rulers = useRulers(awareness, ownMeasurement);
   useAwarenessField(awareness, "drag", itemDrag.tokenDrag);
   const othersDrags = useAwareness(awareness, toDrag);
   const carried = useMemo(() => carriedPlaces(othersDrags), [othersDrags]);
@@ -421,6 +422,7 @@ export function Board({
             {...strokeProps}
           />
           <Texts overFog={false} {...textProps} />
+          <RulerLines rulers={rulers} />
           <Tokens
             listening={isSelecting}
             selection={area}
@@ -480,12 +482,8 @@ export function Board({
               onCancel={texts.cancelText}
             />
           )}
-          <DistanceMeasure
-            measurement={ownMeasurement}
-            color={theme.colors[player.color][6]}
-          />
+          <RulerLabels rulers={rulers} />
           {heldClip && <HeldTokensPreview clip={heldClip} ref={heldPreview} />}
-          <Measures awareness={awareness} />
           <Pings awareness={awareness} />
           <Cursors awareness={awareness} />
         </Layer>
