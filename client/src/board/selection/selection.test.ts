@@ -20,8 +20,10 @@ import {
   roundToCells,
   selectedArea,
   selectedItems,
+  squaresBounds,
   withoutItem,
   withPressedItem,
+  type Selection,
 } from "./selection";
 
 const defaultMap = DEFAULT_MAP_BOUNDS;
@@ -49,25 +51,29 @@ describe("boxBetween", () => {
 
 describe("item selection rules", () => {
   const area = areaSelection({ x: 0, y: 0, width: 10, height: 10 });
-  const strokes = (ids: string[]) =>
-    itemsSelection({ ...NO_ITEMS, strokes: ids });
+  const strokes = (ids: string[]): Selection => ({
+    kind: "items",
+    items: { ...NO_ITEMS, strokes: ids },
+  });
 
   it("selects only the pressed item", () => {
     expect(withPressedItem(strokes(["a"]), "strokes", "b", false)).toEqual(
       strokes(["b"]),
     );
-    expect(withPressedItem(strokes(["a"]), "tokens", "t", false)).toEqual(
-      itemsSelection(oneItem("tokens", "t")),
-    );
+    expect(withPressedItem(strokes(["a"]), "tokens", "t", false)).toEqual({
+      kind: "items",
+      items: oneItem("tokens", "t"),
+    });
   });
 
   it("adds the pressed item while the add key is held", () => {
     expect(withPressedItem(strokes(["a"]), "strokes", "b", true)).toEqual(
       strokes(["a", "b"]),
     );
-    expect(withPressedItem(strokes(["a"]), "tokens", "t", true)).toEqual(
-      itemsSelection({ ...NO_ITEMS, strokes: ["a"], tokens: ["t"] }),
-    );
+    expect(withPressedItem(strokes(["a"]), "tokens", "t", true)).toEqual({
+      kind: "items",
+      items: { ...NO_ITEMS, strokes: ["a"], tokens: ["t"] },
+    });
   });
 
   it("keeps the selection when pressing a selected item", () => {
@@ -78,6 +84,14 @@ describe("item selection rules", () => {
 
   it("replaces an area with the pressed item", () => {
     expect(withPressedItem(area, "strokes", "a", true)).toEqual(strokes(["a"]));
+  });
+
+  it("selects items only when there are any", () => {
+    expect(itemsSelection(oneItem("texts", "x"))).toEqual({
+      kind: "items",
+      items: oneItem("texts", "x"),
+    });
+    expect(itemsSelection(NO_ITEMS)).toBe(NO_SELECTION);
   });
 
   it("removes an item and ends up with no selection when empty", () => {
@@ -106,6 +120,9 @@ describe("reshapableStrokeId", () => {
     expect(
       reshapableStrokeId({ strokes: ["s"], tokens: [], texts: ["x"] }),
     ).toBeNull();
+    expect(
+      reshapableStrokeId({ strokes: ["s"], tokens: ["t"], texts: ["x"] }),
+    ).toBeNull();
     expect(reshapableStrokeId(NO_ITEMS)).toBeNull();
   });
 });
@@ -118,6 +135,7 @@ describe("isClickArea", () => {
 
   it("counts a frame drawn in either direction as a frame", () => {
     expect(isClickArea({ x: 5, y: 5, width: 4, height: 1 }, 4)).toBe(false);
+    expect(isClickArea({ x: 5, y: 5, width: 1, height: 4 }, 4)).toBe(false);
     expect(isClickArea({ x: 5, y: 5, width: 0, height: 30 }, 4)).toBe(false);
   });
 
@@ -206,8 +224,28 @@ describe("linesBounds", () => {
     ).toEqual({ x: 10, y: 5, width: 40, height: 55 });
   });
 
+  it("spans a line of a single point", () => {
+    expect(linesBounds([[5, 7, 5, 7]])).toEqual({
+      x: 5,
+      y: 7,
+      width: 0,
+      height: 0,
+    });
+  });
+
   it("refuses lines without points", () => {
-    expect(() => linesBounds([])).toThrow();
+    expect(() => linesBounds([])).toThrow("without points");
+  });
+});
+
+describe("squaresBounds", () => {
+  it("spans the cells of the squares", () => {
+    expect(squaresBounds([{ x: 1, y: 2, size: 1 }])).toEqual({
+      x: CELL_SIZE,
+      y: 2 * CELL_SIZE,
+      width: CELL_SIZE,
+      height: CELL_SIZE,
+    });
   });
 });
 
@@ -229,6 +267,15 @@ describe("clipToMap", () => {
   it("returns null for a box completely outside the map", () => {
     expect(
       clipToMap({ x: mapWidth + 1, y: 0, width: 10, height: 10 }, defaultMap),
+    ).toBeNull();
+  });
+
+  it("returns null for a box that only touches the map's edge", () => {
+    expect(
+      clipToMap({ x: mapWidth, y: 0, width: 10, height: 10 }, defaultMap),
+    ).toBeNull();
+    expect(
+      clipToMap({ x: 0, y: mapHeight, width: 10, height: 10 }, defaultMap),
     ).toBeNull();
   });
 });
@@ -253,10 +300,18 @@ describe("pixelOffset", () => {
   });
 
   it("puts lines larger than the map at the position", () => {
-    const wide = { x: 0, y: 60, width: mapWidth + 100, height: 80 };
+    const wide = { x: 10, y: 60, width: mapWidth + 100, height: 80 };
     expect(pixelOffset(wide, { x: 300, y: -1000 }, defaultMap)).toEqual({
-      dx: 300,
+      dx: 290,
       dy: -60,
+    });
+  });
+
+  it("keeps lines as wide as the map on it", () => {
+    const fitting = { x: 10, y: 60, width: mapWidth, height: 80 };
+    expect(pixelOffset(fitting, { x: 300, y: 60 }, defaultMap)).toEqual({
+      dx: -10,
+      dy: 0,
     });
   });
 });
