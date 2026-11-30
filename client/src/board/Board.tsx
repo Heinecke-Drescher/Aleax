@@ -93,7 +93,7 @@ import {
   type CoveredEdges,
 } from "./useBoardView";
 import { useCursorBroadcast } from "./useCursorBroadcast";
-import { useAwarenessField } from "../room/connection/useAwarenessField";
+import { useAwarenessFields } from "../room/connection/useAwarenessFields";
 import { useAwareness } from "../room/connection/useAwareness";
 import { carriedPlaces, toDrag } from "../room/connection/drags";
 import { useFitOnNewMap } from "./useFitOnNewMap";
@@ -194,9 +194,12 @@ export function Board({
   const axisShift = fittedAxisShift(covered);
   const cursor = useCursorBroadcast(awareness);
   const ownMeasurement = measurement ?? itemDrag.measurement;
-  useAwarenessField(awareness, "measure", ownMeasurement);
   const rulers = useRulers(awareness, ownMeasurement);
-  useAwarenessField(awareness, "drag", itemDrag.tokenDrag);
+  const shared = useMemo(
+    () => ({ measure: ownMeasurement, drag: itemDrag.tokenDrag }),
+    [ownMeasurement, itemDrag.tokenDrag],
+  );
+  useAwarenessFields(awareness, shared);
   const othersDrags = useAwareness(awareness, toDrag);
   const carried = useMemo(() => carriedPlaces(othersDrags), [othersDrags]);
   const isSelecting = activeTool.selectsItems;
