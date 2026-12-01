@@ -1,6 +1,6 @@
 /* Every scene is a card with a flap on its upper right, standing on the header's blue lower edge
-   (RoomPage.module.css); the cards overlap like a stack (SceneTabs sets the order). The shown
-   one lies on top, blue, and runs into that line. */
+   (RoomPage.module.css); the cards overlap like a stack, each on its right neighbour (SceneTabs
+   sets the order). The shown one is blue and runs into that line. */
 .tab {
   --card-border-color: var(--mantine-color-default-border);
   --card-border-width: 1px;
@@ -40,7 +40,8 @@
   --card-border-color: var(--tabs-color);
 }
 
-/* The same line as PRIVATE_OUTLINE in theme.ts, drawn around card and flap. */
+/* The same line as PRIVATE_OUTLINE in theme.ts, drawn around card and flap; SceneTabs takes the
+   extra width off the padding. */
 .tab.prepared {
   --card-border-width: 2px;
   --card-border-style: dashed;

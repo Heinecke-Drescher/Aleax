@@ -40,6 +40,8 @@ import classes from "./SceneTabs.module.css";
 
 const CARD_OVERLAP = 10;
 const CARD_PADDING = 12;
+// How much thicker the dashed border of a prepared card is (`.prepared` in SceneTabs.module.css).
+const PREPARED_BORDER_EXTRA = 1;
 
 function attempt(title: string, action: () => void) {
   try {
@@ -108,8 +110,20 @@ export function SceneTabs({
   const isOnlyScene = tabs[0] === ONLY_SCENE;
   const activeTabId = isOnlyScene ? ONLY_SCENE.id : (activeId ?? null);
   const shownTabId = preparedId ?? activeTabId;
-  const shownIndex = tabs.findIndex((tab) => tab.id === shownTabId);
   const strip = useRef<HTMLDivElement>(null);
+
+  // Each card lies on its right neighbour, the shown one too, and keeps its width, so a switch only
+  // changes colors. The covered left side keeps room for the neighbour.
+  function cardStyle(index: number, isPrepared: boolean) {
+    const border = isPrepared ? PREPARED_BORDER_EXTRA : 0;
+    return {
+      zIndex: tabs.length - index,
+      marginLeft: index === 0 ? 0 : -CARD_OVERLAP,
+      paddingLeft: (index === 0 ? 0 : CARD_OVERLAP) + CARD_PADDING - border,
+      paddingRight: CARD_PADDING - border,
+    };
+  }
+
   // Per tab, so a scene switch by someone else closes the menu instead of moving it.
   const [menuTabId, setMenuTabId] = useState<string | null>(null);
   const mapActions = useMapActions(boardModes);
@@ -284,20 +298,7 @@ export function SceneTabs({
                             : "mantine-active"
                         }
                         c={tab.name === "" ? "dimmed" : undefined}
-                        style={{
-                          // The nearer a card is to the shown one, the higher it lies.
-                          zIndex: tabs.length - Math.abs(index - shownIndex),
-                          marginLeft: index === 0 ? 0 : -CARD_OVERLAP,
-                          // A side under the neighbour gets the hidden part back, so every card shows the same space.
-                          paddingLeft:
-                            index > 0 && index > shownIndex
-                              ? CARD_PADDING + CARD_OVERLAP
-                              : CARD_PADDING,
-                          paddingRight:
-                            index < shownIndex
-                              ? CARD_PADDING + CARD_OVERLAP
-                              : CARD_PADDING,
-                        }}
+                        style={cardStyle(index, tab.id === preparedId)}
                         leftSection={
                           tab.id === activeTabId && tabs.length > 1 ? (
                             // What the players see, so it stays recognizable while another scene is prepared.
@@ -312,10 +313,14 @@ export function SceneTabs({
                             />
                           ) : undefined
                         }
+                        // On every card, so a switch changes no card's width.
                         rightSection={
-                          tab.id === shownTabId ? (
-                            <IconChevronDown size={14} />
-                          ) : undefined
+                          <IconChevronDown
+                            size={14}
+                            visibility={
+                              tab.id === shownTabId ? undefined : "hidden"
+                            }
+                          />
                         }
                         onDoubleClick={() => startRenaming(tab)}
                         onContextMenu={
