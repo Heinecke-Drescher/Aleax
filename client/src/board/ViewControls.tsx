@@ -1,10 +1,11 @@
-import { ActionIcon, Divider, Group, Tooltip } from "@mantine/core";
+import { ActionIcon, SimpleGrid, Tooltip } from "@mantine/core";
 import { IconZoomIn, IconZoomOut, IconZoomScan } from "@tabler/icons-react";
 import {
   FLOATING_GAP,
   FLOATING_PADDING,
   FloatingPanel,
 } from "../FloatingPanel";
+import { FullscreenButton } from "./FullscreenButton";
 import { UndoButtons } from "./UndoButtons";
 
 interface ViewControlsProps {
@@ -19,7 +20,8 @@ export function ViewControls({
   onFitMap,
 }: ViewControlsProps) {
   // The same place on every layout, as narrow ones keep the lower right corner for the tokens.
-  // Undo, used most, ends the row: away from the screen's edge and near a right thumb.
+  // Two rows of three keep it narrow beside them. Undo, used most, sits in the lower row away from
+  // the screen's edge, near a right thumb; fit map and full screen, used less, at the edge.
   return (
     <FloatingPanel
       pos="absolute"
@@ -27,7 +29,18 @@ export function ViewControls({
       left={FLOATING_GAP}
       p={FLOATING_PADDING}
     >
-      <Group gap={4} wrap="nowrap">
+      <SimpleGrid cols={3} spacing={4} verticalSpacing={4}>
+        <Tooltip label="Fit map (Shift+1)" position="top">
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            size="lg"
+            aria-label="Fit map"
+            onClick={onFitMap}
+          >
+            <IconZoomScan size={20} />
+          </ActionIcon>
+        </Tooltip>
         <Tooltip label="Zoom out (wheel)" position="top">
           <ActionIcon
             variant="subtle"
@@ -50,21 +63,10 @@ export function ViewControls({
             <IconZoomIn size={20} />
           </ActionIcon>
         </Tooltip>
-        <Divider orientation="vertical" />
-        <Tooltip label="Fit map (Shift+1)" position="top">
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            size="lg"
-            aria-label="Fit map"
-            onClick={onFitMap}
-          >
-            <IconZoomScan size={20} />
-          </ActionIcon>
-        </Tooltip>
-        <Divider orientation="vertical" />
+        {/* An empty cell where full screen is missing, so undo keeps its place. */}
+        {document.fullscreenEnabled ? <FullscreenButton /> : <span />}
         <UndoButtons />
-      </Group>
+      </SimpleGrid>
     </FloatingPanel>
   );
 }
