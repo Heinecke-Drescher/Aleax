@@ -56,16 +56,22 @@ export function Tokens({
     const isLifted =
       to !== undefined &&
       !hidesMove(hidesSquare, { from: token, to, size: token.size });
-    return [
-      { token: isLifted ? { ...token, ...to } : token, imageDataUrl, isLifted },
-    ];
+    const placed = isLifted ? { ...token, ...to } : token;
+    const isHighlighted =
+      selectedIds.includes(token.id) ||
+      (selection !== null &&
+        isTouchedBy(selection, placed.x, placed.y, placed.size));
+    return [{ token: placed, imageDataUrl, isLifted, isHighlighted }];
   });
   // Lifted tokens lie on top, as the own ones do while dragged.
   shown.sort((a, b) => Number(a.isLifted) - Number(b.isLifted));
+  // Names of several selected tokens would cover each other and the map.
+  const showsNames =
+    shown.filter(({ isHighlighted }) => isHighlighted).length === 1;
 
   return (
     <Group listening={listening}>
-      {shown.map(({ token, imageDataUrl, isLifted }) => (
+      {shown.map(({ token, imageDataUrl, isLifted, isHighlighted }) => (
         <TokenView
           key={token.id}
           token={token}
@@ -73,11 +79,8 @@ export function Tokens({
           isLifted={isLifted}
           heldBy={heldColor(heldBy.get(token.id))}
           draggable={draggable}
-          isHighlighted={
-            selectedIds.includes(token.id) ||
-            (selection !== null &&
-              isTouchedBy(selection, token.x, token.y, token.size))
-          }
+          isHighlighted={isHighlighted}
+          showsName={isHighlighted && showsNames}
           onPress={(event) => onTokenPress(token.id, event)}
           onClick={(event) => onTokenClick(token.id, event)}
           onContextMenu={(event) => onTokenContextMenu(token, event)}

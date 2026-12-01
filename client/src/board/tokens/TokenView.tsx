@@ -22,6 +22,7 @@ interface TokenViewProps {
   token: Token;
   imageDataUrl: string;
   isHighlighted: boolean;
+  showsName: boolean;
   isLifted: boolean;
   heldBy: string | null;
   draggable: boolean;
@@ -34,6 +35,7 @@ export function TokenView({
   token,
   imageDataUrl,
   isHighlighted,
+  showsName,
   isLifted,
   heldBy,
   draggable,
@@ -105,7 +107,7 @@ export function TokenView({
           tokenSize={token.size}
         />
       </Group>
-      {isHighlighted && token.name && (
+      {showsName && token.name && (
         <TokenNameLabel name={token.name} size={size} />
       )}
     </Group>
