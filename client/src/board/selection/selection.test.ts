@@ -17,6 +17,7 @@ import {
   itemsSelection,
   linesBounds,
   NO_SELECTION,
+  onlyItem,
   pixelOffset,
   reshapableStrokeId,
   roundToCells,
@@ -126,6 +127,19 @@ describe("reshapableStrokeId", () => {
       reshapableStrokeId({ strokes: ["s"], tokens: ["t"], texts: ["x"] }),
     ).toBeNull();
     expect(reshapableStrokeId(NO_ITEMS)).toBeNull();
+  });
+});
+
+describe("onlyItem", () => {
+  it("finds a token only when nothing else is selected", () => {
+    expect(onlyItem(oneItem("tokens", "t"), "tokens")).toBe("t");
+    expect(onlyItem(oneItem("tokens", "t"), "strokes")).toBeNull();
+    expect(
+      onlyItem({ strokes: [], tokens: ["t", "u"], texts: [] }, "tokens"),
+    ).toBeNull();
+    expect(
+      onlyItem({ strokes: [], tokens: ["t"], texts: ["x"] }, "tokens"),
+    ).toBeNull();
   });
 });
 

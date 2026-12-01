@@ -52,10 +52,15 @@ export function selectedItems(selection: Selection) {
   return selection.kind === "items" ? selection.items : NO_ITEMS;
 }
 
-export function reshapableStrokeId({ strokes, tokens, texts }: Items) {
-  const [id, ...others] = strokes;
-  const isOnly = others.length === 0 && tokens.length + texts.length === 0;
-  return id && isOnly ? id : null;
+// The item of that type when it is the only one selected.
+export function onlyItem(items: Items, type: ItemType) {
+  const count = items.strokes.length + items.tokens.length + items.texts.length;
+  const [id] = items[type];
+  return id && count === 1 ? id : null;
+}
+
+export function reshapableStrokeId(items: Items) {
+  return onlyItem(items, "strokes");
 }
 
 export function withPressedItem(

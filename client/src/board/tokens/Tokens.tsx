@@ -90,9 +90,6 @@ export function Tokens({
   });
   // Lifted tokens lie on top, as the own ones do while dragged.
   shown.sort((a, b) => Number(a.isLifted) - Number(b.isLifted));
-  // Names of several selected tokens would cover each other and the map.
-  const showsNames =
-    shown.filter(({ isHighlighted }) => isHighlighted).length === 1;
 
   return (
     <Group listening={listening}>
@@ -105,7 +102,6 @@ export function Tokens({
           heldBy={heldColor(holder)}
           draggable={draggable}
           isHighlighted={isHighlighted}
-          showsName={isHighlighted && showsNames}
           onPress={(event) => onTokenPress(token.id, event)}
           onClick={(event) => onTokenClick(token.id, event)}
           onContextMenu={(event) => onTokenContextMenu(token, event)}

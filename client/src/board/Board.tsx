@@ -51,6 +51,7 @@ import {
   centeredOn,
   clipBounds,
   itemsSelection,
+  onlyItem,
   reshapableStrokeId,
 } from "./selection/selection";
 import { TAP_SCREEN_DISTANCE } from "../tap";
@@ -64,6 +65,7 @@ import { Strokes } from "./Strokes";
 import { ThrownDice } from "./dice/ThrownDice";
 import { TokenHoverCard } from "./tokens/TokenHoverCard";
 import { useTokenHover } from "./tokens/useTokenHover";
+import { useTokenTap } from "./tokens/useTokenTap";
 import { heldTokensClip } from "./tokens/heldTokens";
 import { HeldTokensHint } from "./tokens/HeldTokensHint";
 import { MapImageAlignHint } from "./map/MapImageAlignHint";
@@ -286,6 +288,12 @@ export function Board({
   ];
   const isSelecting = activeTool.selectsItems;
   const hoveredToken = useTokenHover(stageRef, isSelecting);
+  const onlySelectedToken = onlyItem(items, "tokens");
+  const tappedToken = useTokenTap(stageRef, isSelecting, onlySelectedToken);
+  // Selecting from the list or Esc may change the selection without a press on the map.
+  const tokenCard =
+    hoveredToken ??
+    (tappedToken?.id === onlySelectedToken ? tappedToken : null);
   const input = useBoardInput({
     activeTool,
     isSelecting,
@@ -589,9 +597,9 @@ export function Board({
         </Layer>
       </Stage>
       <ViewControls onZoomIn={zoomIn} onZoomOut={zoomOut} onFitMap={fitMap} />
-      {hoveredToken && (
+      {tokenCard && (
         <TokenHoverCard
-          hovered={hoveredToken}
+          card={tokenCard}
           view={{
             width: width - covered.right,
             height: height - covered.bottom,

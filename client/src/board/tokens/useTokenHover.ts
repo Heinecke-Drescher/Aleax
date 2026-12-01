@@ -2,18 +2,17 @@ import { useReducedMotion } from "@mantine/hooks";
 import Konva from "konva";
 import type { Group } from "konva/lib/Group";
 import type { Stage } from "konva/lib/Stage";
-import type { IRect } from "konva/lib/types";
 import { useEffect, useState, type RefObject } from "react";
 import { createHoverIntent } from "../../hoverIntent";
-import { TOKEN_BODY_NAME, tokenIdAt } from "./tokenNodes";
+import {
+  TOKEN_BODY_NAME,
+  tokenCardOf,
+  tokenIdAt,
+  type TokenCard,
+} from "./tokenNodes";
 
 const GROWN = 1.2;
 const GROW_SECONDS = 0.12;
-
-export interface HoveredToken {
-  id: string;
-  rect: IRect;
-}
 
 // A token under the mouse grows at once and shows its details after a moment, like a tooltip.
 // Only for a mouse, and not while a button is down, so pressing, dragging and drawing areas show
@@ -21,11 +20,11 @@ export interface HoveredToken {
 export function useTokenHover(
   stageRef: RefObject<Stage | null>,
   isEnabled: boolean,
-): HoveredToken | null {
+): TokenCard | null {
   const reducesMotion = useReducedMotion(undefined, {
     getInitialValueInEffect: false,
   });
-  const [shown, setShown] = useState<HoveredToken | null>(null);
+  const [shown, setShown] = useState<TokenCard | null>(null);
 
   useEffect(() => {
     const mounted = stageRef.current;
@@ -69,16 +68,11 @@ export function useTokenHover(
       token.zIndex(Math.min(index, siblings.length - 1));
     }
 
-    function cardFor(id: string): HoveredToken | null {
-      const body = bodyOf(id);
-      return body ? { id, rect: body.getClientRect() } : null;
-    }
-
     // Moving on to the next token while a card is open shows its card as soon as the token has
     // grown, as the card is placed beside the grown token.
     const intent = createHoverIntent(
       (id: string) => {
-        const card = cardFor(id);
+        const card = tokenCardOf(stage, id);
         setShown(card);
         return card !== null;
       },

@@ -14,7 +14,6 @@ import { SelectionRing, SelectionTint } from "./SelectionRing";
 import { TokenGrip } from "./TokenGrip";
 import { TokenRim } from "./TokenRim";
 import { TokenBadges } from "./TokenBadges";
-import { TokenNameLabel } from "./TokenNameLabel";
 import { TOKEN_BODY_NAME, TOKEN_NAME } from "./tokenNodes";
 import { LIFTED } from "./liftTokens";
 
@@ -22,7 +21,6 @@ interface TokenViewProps {
   token: Token;
   imageDataUrl: string;
   isHighlighted: boolean;
-  showsName: boolean;
   isLifted: boolean;
   heldBy: string | null;
   draggable: boolean;
@@ -35,7 +33,6 @@ export function TokenView({
   token,
   imageDataUrl,
   isHighlighted,
-  showsName,
   isLifted,
   heldBy,
   draggable,
@@ -107,9 +104,6 @@ export function TokenView({
           tokenSize={token.size}
         />
       </Group>
-      {showsName && token.name && (
-        <TokenNameLabel name={token.name} size={size} />
-      )}
     </Group>
   );
 }

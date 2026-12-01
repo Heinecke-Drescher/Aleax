@@ -2,19 +2,19 @@ import { FloatingPanel } from "../../FloatingPanel";
 import { DETAIL_WIDTH, TokenDetailContent } from "../../tokens/TokenDetail";
 import { useShownToken } from "../../tokens/useShownToken";
 import { hoverCardPlacement } from "./hoverCardPlacement";
-import type { HoveredToken } from "./useTokenHover";
+import type { TokenCard } from "./tokenNodes";
 
 interface TokenHoverCardProps {
-  hovered: HoveredToken;
+  card: TokenCard;
   // The part of the stage that no panel covers.
   view: { width: number; height: number };
 }
 
-export function TokenHoverCard({ hovered, view }: TokenHoverCardProps) {
-  const token = useShownToken(hovered.id);
+export function TokenHoverCard({ card, view }: TokenHoverCardProps) {
+  const token = useShownToken(card.id);
   if (!token) return null;
   const { maxHeight, ...place } = hoverCardPlacement(
-    hovered.rect,
+    card.rect,
     view,
     DETAIL_WIDTH,
   );
@@ -25,7 +25,7 @@ export function TokenHoverCard({ hovered, view }: TokenHoverCardProps) {
       mah={maxHeight}
       p="sm"
       {...place}
-      // It only shows; the mouse goes on to the map beneath it.
+      // It only shows; the pointer goes on to the map beneath it.
       style={{ overflow: "hidden", pointerEvents: "none" }}
     >
       <TokenDetailContent token={token} />
