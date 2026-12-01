@@ -79,6 +79,8 @@ import { useRulers } from "./useRulers";
 import { FogFrame } from "./tools/FogFrame";
 import { usePlaceTool } from "./tools/place";
 import { ShapePreview } from "./tools/ShapePreview";
+import { SketchLabels } from "./tools/SketchLabels";
+import { toSketch, type SharedSketch } from "../room/connection/sketches";
 import { TextEditor } from "./texts/TextEditor";
 import { TEXT_FONT_SIZES, type TextFontSize } from "../room/texts";
 import { textIdAt } from "./texts/textNodes";
@@ -194,7 +196,8 @@ export function Board({
   );
   // Held tokens take over from the chosen tool until they are put down.
   const activeTool = heldClip ? placeTool : tools.activeTool;
-  const { draftPoints, measurement, shapeDraft, fogFrame, texts } = tools;
+  const { draftPoints, lineDraft, measurement, shapeDraft, fogFrame, texts } =
+    tools;
   const { area, items } = selection;
   const [frameShift, setFrameShift] = useState<FrameShift | null>(null);
   // A shift belongs to the area it was dragged from, so a new selection starts unshifted.
@@ -240,14 +243,23 @@ export function Board({
   const sentSelection = selection.isDrawingArea
     ? throttledSelection
     : ownSelection;
+  const ownSketch = useMemo((): SharedSketch | null => {
+    const drawn = { color: colorValue, overFog: !player.isDm };
+    if (shapeDraft) return { ...drawn, shape: shapeDraft };
+    return lineDraft ? { ...drawn, line: lineDraft } : null;
+  }, [colorValue, player.isDm, shapeDraft, lineDraft]);
+  // A shape's end follows the pointer freely.
+  const sentSketch = useThrottledValue(ownSketch, CURSOR_INTERVAL_MS);
   const shared = useMemo(
     () => ({
       measure: ownMeasurement,
       drag: itemDrag.tokenDrag,
       selection: sentSelection,
+      sketch: sentSketch,
     }),
-    [ownMeasurement, itemDrag.tokenDrag, sentSelection],
+    [ownMeasurement, itemDrag.tokenDrag, sentSelection, sentSketch],
   );
+  const sketches = useAwareness(awareness, toSketch);
   useAwarenessFields(awareness, shared);
   const othersDrags = useAwareness(awareness, toDrag);
   const carried = useMemo(() => carriedPlaces(othersDrags), [othersDrags]);
@@ -498,6 +510,7 @@ export function Board({
           <Strokes
             overFog={false}
             draft={player.isDm ? draft : null}
+            sketches={sketches}
             {...strokeProps}
           />
           <Texts overFog={false} {...textProps} />
@@ -529,6 +542,7 @@ export function Board({
           <Strokes
             overFog
             draft={player.isDm ? null : draft}
+            sketches={sketches}
             {...strokeProps}
           />
           <Texts overFog {...textProps} />
@@ -559,6 +573,7 @@ export function Board({
             onDone={onCriticalDone}
           />
           <ShapePreview draft={shapeDraft} color={colorValue} />
+          <SketchLabels sketches={sketches} />
           {texts.textDraft && (
             <TextEditor
               draft={texts.textDraft}

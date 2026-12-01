@@ -3,6 +3,8 @@ import type { KonvaEventObject } from "konva/lib/Node";
 import type { IRect } from "konva/lib/types";
 import { Group, Line } from "react-konva";
 import { moveOf, type AreaMove } from "../room/areaMoves";
+import type { Sketch } from "../room/connection/sketches";
+import { shapeOutline } from "../room/shapes";
 import { isClosed, isOverFog, shiftPoints } from "../room/drawing";
 import { CELL_SIZE } from "../room/grid";
 import { strokeTouches } from "../room/strokeTouches";
@@ -39,6 +41,7 @@ interface StrokeLineProps {
 interface StrokesProps {
   overFog: boolean;
   draft: StrokeLineProps | null;
+  sketches: readonly Sketch[];
   selection: IRect | null;
   moves: readonly AreaMove[];
   selectedIds: readonly string[];
@@ -113,9 +116,19 @@ function StrokeOutline({
   );
 }
 
+function SketchLine({ sketch }: { sketch: Sketch }) {
+  if ("line" in sketch) {
+    return <StrokeLine color={sketch.color} points={sketch.line} />;
+  }
+  const points = shapeOutline(sketch.shape);
+  if (!points) throw new Error("A sketched shape needs a size");
+  return <StrokeLine color={sketch.color} points={points} closed />;
+}
+
 export function Strokes({
   overFog,
   draft,
+  sketches,
   selection,
   moves,
   selectedIds,
@@ -170,6 +183,11 @@ export function Strokes({
           draggable={draggable}
         />
       ))}
+      {sketches
+        .filter((sketch) => sketch.overFog === overFog)
+        .map((sketch) => (
+          <SketchLine key={`sketch-${sketch.clientId}`} sketch={sketch} />
+        ))}
       {draft && <StrokeLine color={draft.color} points={draft.points} />}
     </Group>
   );

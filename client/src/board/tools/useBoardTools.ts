@@ -50,6 +50,7 @@ export function useBoardTools(
   return {
     activeTool: tools[tool],
     draftPoints: pen.draftPoints ?? line.draftPoints,
+    lineDraft: line.draftPoints,
     measurement,
     shapeDraft: cone.draft ?? rectangle.draft ?? circle.draft,
     fogFrame: reveal.frame ?? hide.frame,
