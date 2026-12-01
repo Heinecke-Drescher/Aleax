@@ -1,0 +1,36 @@
+.holder {
+  position: relative;
+}
+
+/* Covers the panel's border below its button, so it hangs from the panel like a tab. */
+.flap {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  width: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--paper-border-color);
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+  cursor: pointer;
+}
+
+/* A finger needs more than the flap's few pixels. */
+.flap::before {
+  content: "";
+  position: absolute;
+  inset: 0 -4px -12px;
+}
+
+.flap svg {
+  transition: rotate 150ms;
+}
+
+.flap[data-open] svg {
+  rotate: 180deg;
+}

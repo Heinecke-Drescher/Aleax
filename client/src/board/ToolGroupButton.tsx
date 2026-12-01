@@ -1,8 +1,7 @@
-import { ActionIcon, Button, Popover, Stack } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
+import { ActionIcon, Button, Stack } from "@mantine/core";
 import type { Icon } from "@tabler/icons-react";
 import { useState } from "react";
-import { ChoiceMark } from "./ChoiceMark";
+import { ChoiceFlap } from "./ChoiceFlap";
 import type { Tool } from "./tools/tool";
 
 export interface ToolButton {
@@ -20,55 +19,28 @@ export type ToolGroup = readonly [ToolButton, ...ToolButton[]];
 
 interface ToolGroupButtonProps {
   tools: ToolGroup;
+  choiceLabel: string;
   activeTool: Tool;
   onToolChange: (tool: Tool) => void;
 }
 
-// Like the text tool: the first click picks the shown tool and opens the choice below it, so a
-// phone shows the other tools at once. No tooltip, as the choice names every tool.
+// The button picks the shown tool, its flap opens the choice. No tooltip, as the choice names
+// every tool.
 export function ToolGroupButton({
   tools,
+  choiceLabel,
   activeTool,
   onToolChange,
 }: ToolGroupButtonProps) {
-  const [isPicking, picking] = useDisclosure();
   const [lastTool, setLastTool] = useState(tools[0]);
   const active = tools.find(({ tool }) => tool === activeTool);
   const shown = active ?? lastTool;
   const { label, icon: ShownIcon } = shown;
 
-  function choose(toolButton: ToolButton) {
-    setLastTool(toolButton);
-    onToolChange(toolButton.tool);
-    picking.close();
-  }
-
   return (
-    <Popover
-      opened={isPicking}
-      onDismiss={picking.close}
-      position="bottom"
-      shadow="md"
-    >
-      <Popover.Target>
-        <ActionIcon
-          variant={active ? "filled" : "subtle"}
-          size="lg"
-          aria-label={label}
-          onClick={() => {
-            if (active) {
-              picking.toggle();
-              return;
-            }
-            onToolChange(shown.tool);
-            picking.open();
-          }}
-        >
-          <ShownIcon size={20} />
-          <ChoiceMark />
-        </ActionIcon>
-      </Popover.Target>
-      <Popover.Dropdown p={6}>
+    <ChoiceFlap
+      label={choiceLabel}
+      choice={(close) => (
         <Stack gap={6}>
           {tools.map((toolButton) => (
             <Button
@@ -76,13 +48,26 @@ export function ToolGroupButton({
               variant={toolButton === shown ? "filled" : "subtle"}
               justify="flex-start"
               leftSection={<toolButton.icon size={20} />}
-              onClick={() => choose(toolButton)}
+              onClick={() => {
+                setLastTool(toolButton);
+                onToolChange(toolButton.tool);
+                close();
+              }}
             >
               {toolButton.option ?? toolButton.label}
             </Button>
           ))}
         </Stack>
-      </Popover.Dropdown>
-    </Popover>
+      )}
+    >
+      <ActionIcon
+        variant={active ? "filled" : "subtle"}
+        size="lg"
+        aria-label={label}
+        onClick={() => onToolChange(shown.tool)}
+      >
+        <ShownIcon size={20} />
+      </ActionIcon>
+    </ChoiceFlap>
   );
 }

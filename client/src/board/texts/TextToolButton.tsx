@@ -1,12 +1,11 @@
-import { ActionIcon, Popover, Stack, Text } from "@mantine/core";
-import { ChoiceMark } from "../ChoiceMark";
-import { useDisclosure } from "@mantine/hooks";
+import { ActionIcon, Stack, Text } from "@mantine/core";
 import { IconTypography } from "@tabler/icons-react";
 import {
   TEXT_FONT_SIZES,
   type TextFontSize,
   type TextSizeName,
 } from "../../room/texts";
+import { ChoiceFlap } from "../ChoiceFlap";
 
 const SIZE_NAMES = Object.keys(TEXT_FONT_SIZES) as TextSizeName[];
 
@@ -23,42 +22,16 @@ interface TextToolButtonProps {
   onSizeChange: (size: TextFontSize) => void;
 }
 
-// The sizes open below the tool, as the colors do below the color swatch.
 export function TextToolButton({
   isActive,
   onSelect,
   size,
   onSizeChange,
 }: TextToolButtonProps) {
-  const [isPicking, picking] = useDisclosure();
-  const label = `Write text (${nameOf(size)})`;
-
   return (
-    <Popover
-      opened={isPicking}
-      onDismiss={picking.close}
-      position="bottom"
-      shadow="md"
-    >
-      <Popover.Target>
-        <ActionIcon
-          variant={isActive ? "filled" : "subtle"}
-          size="lg"
-          aria-label={label}
-          onClick={() => {
-            if (isActive) {
-              picking.toggle();
-              return;
-            }
-            onSelect();
-            picking.open();
-          }}
-        >
-          <IconTypography size={20} />
-          <ChoiceMark />
-        </ActionIcon>
-      </Popover.Target>
-      <Popover.Dropdown p={6}>
+    <ChoiceFlap
+      label="Text size"
+      choice={(close) => (
         <Stack gap={6}>
           {SIZE_NAMES.map((name) => (
             <ActionIcon
@@ -70,14 +43,23 @@ export function TextToolButton({
               aria-label={`Text size ${name}`}
               onClick={() => {
                 onSizeChange(TEXT_FONT_SIZES[name]);
-                picking.close();
+                close();
               }}
             >
               <Text fw={700}>{name}</Text>
             </ActionIcon>
           ))}
         </Stack>
-      </Popover.Dropdown>
-    </Popover>
+      )}
+    >
+      <ActionIcon
+        variant={isActive ? "filled" : "subtle"}
+        size="lg"
+        aria-label={`Write text (${nameOf(size)})`}
+        onClick={onSelect}
+      >
+        <IconTypography size={20} />
+      </ActionIcon>
+    </ChoiceFlap>
   );
 }

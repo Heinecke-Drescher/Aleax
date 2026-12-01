@@ -32,18 +32,18 @@ import { usePlayer } from "../player/PlayerContext";
 import { PAINT_COLORS, paintColorValue, type PaintColor } from "./paintColors";
 import type { TextFontSize } from "../room/texts";
 import { TextToolButton } from "./texts/TextToolButton";
+import { CHOICE_FLAP_HEIGHT } from "./ChoiceFlap";
 import {
   ToolGroupButton,
   type ToolButton,
   type ToolGroup,
 } from "./ToolGroupButton";
-import { ChoiceMark } from "./ChoiceMark";
 import { ToolTooltipLabel } from "./ToolTooltipLabel";
 import type { Tool } from "./tools/tool";
 import type { ReactNode, Ref } from "react";
 import { useWideLayout } from "../theme";
 
-export const TOOLBAR_SPACE = FLOATING_BAR_SPACE;
+export const TOOLBAR_SPACE = FLOATING_BAR_SPACE + CHOICE_FLAP_HEIGHT;
 
 const MAP_TOOLS: ToolButton[] = [
   {
@@ -113,10 +113,11 @@ export function Toolbar({
   // A narrow screen, e.g. a phone, leaves out most dividers to fit all tools.
   const isWide = useWideLayout();
 
-  function toolGroup(tools: ToolGroup) {
+  function toolGroup(tools: ToolGroup, choiceLabel: string) {
     return (
       <ToolGroupButton
         tools={tools}
+        choiceLabel={choiceLabel}
         activeTool={activeTool}
         onToolChange={onToolChange}
       />
@@ -161,7 +162,7 @@ export function Toolbar({
         <Group gap={4} wrap="nowrap">
           {MAP_TOOLS.map(toolButton)}
           <Divider orientation="vertical" />
-          {toolGroup(DRAW_TOOLS)}
+          {toolGroup(DRAW_TOOLS, "Drawing tools")}
           {toolButton(ERASER_TOOL)}
           <TextToolButton
             isActive={activeTool === "text"}
@@ -170,7 +171,7 @@ export function Toolbar({
             onSizeChange={onTextSizeChange}
           />
           {isWide && <Divider orientation="vertical" />}
-          {toolGroup(SHAPE_TOOLS)}
+          {toolGroup(SHAPE_TOOLS, "Area shapes")}
           <Popover
             opened={isPicking}
             onDismiss={picking.close}
@@ -189,7 +190,6 @@ export function Toolbar({
                   color={paintColorValue(theme, activeColor)}
                   size={24}
                 />
-                <ChoiceMark />
               </ActionIcon>
             </Popover.Target>
             <Popover.Dropdown p={6}>
@@ -215,7 +215,7 @@ export function Toolbar({
           {isDm && (
             <>
               {isWide && <Divider orientation="vertical" />}
-              {toolGroup(FOG_TOOLS)}
+              {toolGroup(FOG_TOOLS, "Fog tools")}
             </>
           )}
           {end}
