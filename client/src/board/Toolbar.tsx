@@ -37,6 +37,7 @@ import {
   type ToolButton,
   type ToolGroup,
 } from "./ToolGroupButton";
+import { ChoiceMark } from "./ChoiceMark";
 import { ToolTooltipLabel } from "./ToolTooltipLabel";
 import type { Tool } from "./tools/tool";
 import type { ReactNode, Ref } from "react";
@@ -183,6 +184,7 @@ export function Toolbar({
                     color={paintColorValue(theme, activeColor)}
                     size={24}
                   />
+                  <ChoiceMark />
                 </ActionIcon>
               </Tooltip>
             </Popover.Target>

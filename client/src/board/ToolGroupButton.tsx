@@ -2,6 +2,7 @@ import { ActionIcon, Button, Popover, Stack, Tooltip } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import type { Icon } from "@tabler/icons-react";
 import { useState } from "react";
+import { ChoiceMark } from "./ChoiceMark";
 import type { Tool } from "./tools/tool";
 
 export interface ToolButton {
@@ -65,6 +66,7 @@ export function ToolGroupButton({
             }}
           >
             <ShownIcon size={20} />
+            <ChoiceMark />
           </ActionIcon>
         </Tooltip>
       </Popover.Target>

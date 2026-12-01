@@ -1,4 +1,5 @@
 import { ActionIcon, Popover, Stack, Text, Tooltip } from "@mantine/core";
+import { ChoiceMark } from "../ChoiceMark";
 import { useDisclosure } from "@mantine/hooks";
 import { IconTypography } from "@tabler/icons-react";
 import {
@@ -55,6 +56,7 @@ export function TextToolButton({
             }}
           >
             <IconTypography size={20} />
+            <ChoiceMark />
           </ActionIcon>
         </Tooltip>
       </Popover.Target>
