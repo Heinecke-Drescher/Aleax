@@ -1,4 +1,4 @@
-import { ActionIcon, Popover, Stack, Text, Tooltip } from "@mantine/core";
+import { ActionIcon, Popover, Stack, Text } from "@mantine/core";
 import { ChoiceMark } from "../ChoiceMark";
 import { useDisclosure } from "@mantine/hooks";
 import { IconTypography } from "@tabler/icons-react";
@@ -41,24 +41,22 @@ export function TextToolButton({
       shadow="md"
     >
       <Popover.Target>
-        <Tooltip label={label} position="bottom" disabled={isPicking}>
-          <ActionIcon
-            variant={isActive ? "filled" : "subtle"}
-            size="lg"
-            aria-label={label}
-            onClick={() => {
-              if (isActive) {
-                picking.toggle();
-                return;
-              }
-              onSelect();
-              picking.open();
-            }}
-          >
-            <IconTypography size={20} />
-            <ChoiceMark />
-          </ActionIcon>
-        </Tooltip>
+        <ActionIcon
+          variant={isActive ? "filled" : "subtle"}
+          size="lg"
+          aria-label={label}
+          onClick={() => {
+            if (isActive) {
+              picking.toggle();
+              return;
+            }
+            onSelect();
+            picking.open();
+          }}
+        >
+          <IconTypography size={20} />
+          <ChoiceMark />
+        </ActionIcon>
       </Popover.Target>
       <Popover.Dropdown p={6}>
         <Stack gap={6}>

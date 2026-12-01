@@ -123,21 +123,27 @@ export function Toolbar({
     );
   }
 
+  // Icons speak for themselves, so only a hint at what no button shows gets a tooltip.
   function toolButton({ tool, label, icon: ToolIcon, hint }: ToolButton) {
+    const button = (
+      <ActionIcon
+        key={tool}
+        variant={tool === activeTool ? "filled" : "subtle"}
+        size="lg"
+        aria-label={label}
+        onClick={() => onToolChange(tool)}
+      >
+        <ToolIcon size={20} />
+      </ActionIcon>
+    );
+    if (!hint) return button;
     return (
       <Tooltip
         key={tool}
         label={<ToolTooltipLabel label={label} hint={hint} />}
         position="bottom"
       >
-        <ActionIcon
-          variant={tool === activeTool ? "filled" : "subtle"}
-          size="lg"
-          aria-label={label}
-          onClick={() => onToolChange(tool)}
-        >
-          <ToolIcon size={20} />
-        </ActionIcon>
+        {button}
       </Tooltip>
     );
   }
@@ -172,21 +178,19 @@ export function Toolbar({
             shadow="md"
           >
             <Popover.Target>
-              <Tooltip label="Color" position="bottom" disabled={isPicking}>
-                <ActionIcon
-                  variant="subtle"
-                  size="lg"
-                  aria-label={`Color: ${activeColor}`}
-                  onClick={picking.toggle}
-                >
-                  <ColorSwatch
-                    component="span"
-                    color={paintColorValue(theme, activeColor)}
-                    size={24}
-                  />
-                  <ChoiceMark />
-                </ActionIcon>
-              </Tooltip>
+              <ActionIcon
+                variant="subtle"
+                size="lg"
+                aria-label={`Color: ${activeColor}`}
+                onClick={picking.toggle}
+              >
+                <ColorSwatch
+                  component="span"
+                  color={paintColorValue(theme, activeColor)}
+                  size={24}
+                />
+                <ChoiceMark />
+              </ActionIcon>
             </Popover.Target>
             <Popover.Dropdown p={6}>
               <Stack gap={6}>

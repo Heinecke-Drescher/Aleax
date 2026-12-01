@@ -1,4 +1,4 @@
-import { ActionIcon, Button, Popover, Stack, Tooltip } from "@mantine/core";
+import { ActionIcon, Button, Popover, Stack } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import type { Icon } from "@tabler/icons-react";
 import { useState } from "react";
@@ -25,7 +25,7 @@ interface ToolGroupButtonProps {
 }
 
 // Like the text tool: the first click picks the shown tool and opens the choice below it, so a
-// phone shows the other tools at once.
+// phone shows the other tools at once. No tooltip, as the choice names every tool.
 export function ToolGroupButton({
   tools,
   activeTool,
@@ -51,24 +51,22 @@ export function ToolGroupButton({
       shadow="md"
     >
       <Popover.Target>
-        <Tooltip label={label} position="bottom" disabled={isPicking}>
-          <ActionIcon
-            variant={active ? "filled" : "subtle"}
-            size="lg"
-            aria-label={label}
-            onClick={() => {
-              if (active) {
-                picking.toggle();
-                return;
-              }
-              onToolChange(shown.tool);
-              picking.open();
-            }}
-          >
-            <ShownIcon size={20} />
-            <ChoiceMark />
-          </ActionIcon>
-        </Tooltip>
+        <ActionIcon
+          variant={active ? "filled" : "subtle"}
+          size="lg"
+          aria-label={label}
+          onClick={() => {
+            if (active) {
+              picking.toggle();
+              return;
+            }
+            onToolChange(shown.tool);
+            picking.open();
+          }}
+        >
+          <ShownIcon size={20} />
+          <ChoiceMark />
+        </ActionIcon>
       </Popover.Target>
       <Popover.Dropdown p={6}>
         <Stack gap={6}>
