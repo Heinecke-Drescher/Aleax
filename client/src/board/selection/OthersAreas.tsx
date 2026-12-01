@@ -1,19 +1,16 @@
 import { useMantineTheme } from "@mantine/core";
 import { Group, Label, Tag, Text } from "react-konva";
-import type { Awareness } from "../../room/connection/connectRoom";
-import { toSelectedArea } from "../../room/connection/selections";
-import { useAwareness } from "../../room/connection/useAwareness";
+import type { SelectedArea } from "../../room/connection/selections";
 import { useStageZoom } from "../useStageZoom";
 import { DashedFrame } from "./DashedFrame";
 
 interface OthersAreasProps {
-  awareness: Awareness | null;
+  areas: readonly SelectedArea[];
 }
 
-// The name tells a player in blue apart from the own selection, also without telling colors apart.
-export function OthersAreas({ awareness }: OthersAreasProps) {
+// The name tells whose area it is, also to players sharing a color or not telling colors apart.
+export function OthersAreas({ areas }: OthersAreasProps) {
   const theme = useMantineTheme();
-  const areas = useAwareness(awareness, toSelectedArea);
   const { groupRef, zoom } = useStageZoom();
 
   return (

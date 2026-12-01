@@ -12,7 +12,6 @@ import {
 import { useRoom } from "../../room/RoomContext";
 import { useMapImage } from "../../room/useMapImage";
 import { scaledRect } from "./scaledRect";
-import { highlightColor } from "../selection/highlight";
 import { MAP_IMAGE_NAME, mapImageNode, placeOfNode } from "./mapImageNode";
 import { notifyMapFit } from "./notifyMapFit";
 
@@ -89,8 +88,8 @@ function PlaceAligner({ place }: { place: MapImagePlace }) {
         keepRatio
         rotateEnabled={false}
         flipEnabled={false}
-        borderStroke={highlightColor(theme)}
-        anchorStroke={highlightColor(theme)}
+        borderStroke={theme.colors.blue[6]}
+        anchorStroke={theme.colors.blue[6]}
         // Konva hands over the box in screen pixels, which the stage's zoom scales.
         boundBoxFunc={(oldBox, newBox) => {
           const zoom = mountedNodes().stage.scaleX();

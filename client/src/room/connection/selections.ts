@@ -1,4 +1,5 @@
 import type { IRect } from "konva/lib/types";
+import { isTouchedBy } from "../areaActions";
 import { isPlayerColor, type PlayerColor } from "../playerColors";
 import { isFiniteNumber, isRecord } from "../typeGuards";
 
@@ -49,6 +50,13 @@ export function toSelectedTokens(
   if (!isPlayerColor(color) || !Array.isArray(tokens)) return null;
   if (!tokens.every((id) => typeof id === "string")) return null;
   return { color, tokens };
+}
+
+export function areaHolder(
+  areas: readonly SelectedArea[],
+  { x, y, size }: { x: number; y: number; size: number },
+) {
+  return areas.find(({ area }) => isTouchedBy(area, x, y, size))?.color;
 }
 
 // One ring per token, so several players holding it show the first one's color.

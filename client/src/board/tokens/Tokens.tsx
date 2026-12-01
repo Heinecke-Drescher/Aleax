@@ -12,6 +12,10 @@ import { hidesMove } from "../../room/connection/measures";
 import { TokenView } from "./TokenView";
 import { useMantineTheme } from "@mantine/core";
 import type { PlayerColor } from "../../room/playerColors";
+import {
+  areaHolder,
+  type SelectedArea,
+} from "../../room/connection/selections";
 
 interface TokensProps {
   listening: boolean;
@@ -21,6 +25,7 @@ interface TokensProps {
   // Where other players are dragging tokens, shown lifted there like the own ones.
   carried: ReadonlyMap<string, Vector2d>;
   heldBy: ReadonlyMap<string, PlayerColor>;
+  othersAreas: readonly SelectedArea[];
   onTokenPress: (id: string, event: KonvaEventObject<PointerEvent>) => void;
   onTokenClick: (id: string, event: KonvaEventObject<PointerEvent>) => void;
   onTokenContextMenu: (
@@ -36,6 +41,7 @@ export function Tokens({
   draggable,
   carried,
   heldBy,
+  othersAreas,
   onTokenPress,
   onTokenClick,
   onTokenContextMenu,
@@ -61,7 +67,8 @@ export function Tokens({
       selectedIds.includes(token.id) ||
       (selection !== null &&
         isTouchedBy(selection, placed.x, placed.y, placed.size));
-    return [{ token: placed, imageDataUrl, isLifted, isHighlighted }];
+    const holder = heldBy.get(token.id) ?? areaHolder(othersAreas, placed);
+    return [{ token: placed, imageDataUrl, isLifted, isHighlighted, holder }];
   });
   // Lifted tokens lie on top, as the own ones do while dragged.
   shown.sort((a, b) => Number(a.isLifted) - Number(b.isLifted));
@@ -71,13 +78,13 @@ export function Tokens({
 
   return (
     <Group listening={listening}>
-      {shown.map(({ token, imageDataUrl, isLifted, isHighlighted }) => (
+      {shown.map(({ token, imageDataUrl, isLifted, isHighlighted, holder }) => (
         <TokenView
           key={token.id}
           token={token}
           imageDataUrl={imageDataUrl}
           isLifted={isLifted}
-          heldBy={heldColor(heldBy.get(token.id))}
+          heldBy={heldColor(holder)}
           draggable={draggable}
           isHighlighted={isHighlighted}
           showsName={isHighlighted && showsNames}

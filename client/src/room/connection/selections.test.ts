@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { tokenHolders, toSelectedArea, toSelectedTokens } from "./selections";
+import {
+  areaHolder,
+  tokenHolders,
+  toSelectedArea,
+  toSelectedTokens,
+} from "./selections";
 
 const area = { x: -50, y: 10, width: 120, height: 0 };
 
@@ -64,6 +69,23 @@ describe("toSelectedTokens", () => {
     expect(
       toSelectedTokens(7, { ...state, selection: { tokens: ["a", 1] } }),
     ).toBeNull();
+  });
+});
+
+describe("areaHolder", () => {
+  const selected = (color: "red" | "green", x: number) => ({
+    clientId: 1,
+    name: "Ann",
+    color,
+    area: { x, y: 0, width: 100, height: 100 },
+  });
+  const areas = [selected("red", 0), selected("green", 50)];
+
+  it("gives a token the color of the first area touching it", () => {
+    expect(areaHolder(areas, { x: 1, y: 0, size: 1 })).toBe("red");
+    expect(areaHolder(areas, { x: 2, y: 1, size: 1 })).toBe("green");
+    expect(areaHolder(areas, { x: -2, y: 0, size: 2 })).toBeUndefined();
+    expect(areaHolder(areas, { x: -1, y: 0, size: 2 })).toBe("red");
   });
 });
 

@@ -1,6 +1,5 @@
-import { useMantineTheme } from "@mantine/core";
 import { Group } from "react-konva";
-import { highlightColor, OUTLINE_OUTSIDE } from "../selection/highlight";
+import { OUTLINE_OUTSIDE, useHighlightColor } from "../selection/highlight";
 import { labelPlace } from "../labelPlace";
 import { MapLabel } from "../MapLabel";
 import { useStageZoom } from "../useStageZoom";
@@ -15,7 +14,7 @@ interface TokenNameLabelProps {
 }
 
 export function TokenNameLabel({ name, size }: TokenNameLabelProps) {
-  const theme = useMantineTheme();
+  const highlightColor = useHighlightColor();
   const { groupRef, zoom } = useStageZoom();
   const bottom = { x: size / 2, y: size };
 
@@ -24,7 +23,7 @@ export function TokenNameLabel({ name, size }: TokenNameLabelProps) {
       <MapLabel
         place={labelPlace(bottom, { x: size / 2, y: size / 2 }, GAP / zoom)}
         zoom={zoom}
-        color={highlightColor(theme)}
+        color={highlightColor}
         text={name}
       />
     </Group>

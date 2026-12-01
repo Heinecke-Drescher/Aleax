@@ -96,6 +96,7 @@ import { CURSOR_INTERVAL_MS, useCursorBroadcast } from "./useCursorBroadcast";
 import { OthersAreas } from "./selection/OthersAreas";
 import {
   tokenHolders,
+  toSelectedArea,
   toSelectedTokens,
   type SharedSelection,
 } from "../room/connection/selections";
@@ -223,6 +224,7 @@ export function Board({
     () => tokenHolders(othersSelectedTokens),
     [othersSelectedTokens],
   );
+  const othersAreas = useAwareness(awareness, toSelectedArea);
   const isSelecting = activeTool.selectsItems;
   const hoveredToken = useTokenHover(stageRef, isSelecting);
   const input = useBoardInput({
@@ -450,7 +452,7 @@ export function Board({
             {...strokeProps}
           />
           <Texts overFog={false} {...textProps} />
-          <OthersAreas awareness={awareness} />
+          <OthersAreas areas={othersAreas} />
           <RulerLines rulers={rulers} />
           <Tokens
             listening={isSelecting}
@@ -459,6 +461,7 @@ export function Board({
             draggable={input.canDragItems}
             carried={carried}
             heldBy={heldBy}
+            othersAreas={othersAreas}
             onTokenPress={input.pressItem("tokens")}
             onTokenClick={input.clickItem("tokens")}
             onTokenContextMenu={(token, event) => {

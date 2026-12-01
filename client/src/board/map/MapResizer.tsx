@@ -9,7 +9,6 @@ import { useMapBounds } from "../../room/useMapBounds";
 import { mapRect, snapMapBounds, type MapBounds } from "../../room/grid";
 import { scaledRect } from "./scaledRect";
 import { CONTENT_OUTSIDE_MESSAGE } from "../../room/map";
-import { highlightColor } from "../selection/highlight";
 
 export function MapResizer() {
   const room = useRoom();
@@ -49,9 +48,9 @@ export function MapResizer() {
         rotateEnabled={false}
         flipEnabled={false}
         keepRatio={false}
-        borderStroke={highlightColor(theme)}
+        borderStroke={theme.colors.blue[6]}
         borderDash={[8, 4]}
-        anchorStroke={highlightColor(theme)}
+        anchorStroke={theme.colors.blue[6]}
         onTransform={() => showBounds(snappedBounds())}
         onTransformEnd={() => {
           const next = snappedBounds();

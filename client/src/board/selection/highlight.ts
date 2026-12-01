@@ -1,8 +1,5 @@
-import {
-  useComputedColorScheme,
-  useMantineTheme,
-  type MantineTheme,
-} from "@mantine/core";
+import { useComputedColorScheme, useMantineTheme } from "@mantine/core";
+import { usePlayer } from "../../player/PlayerContext";
 import { mapFillColor } from "../map/mapColors";
 
 export const HIGHLIGHT_OPACITY = 0.4;
@@ -13,16 +10,24 @@ export const OUTLINE_WIDTH = 3;
 export const OUTLINE_EDGE_WIDTH = 1;
 export const OUTLINE_OUTSIDE = OUTLINE_WIDTH + OUTLINE_EDGE_WIDTH;
 
-export function highlightColor(theme: MantineTheme) {
-  return theme.colors.blue[6];
+// Zoomed out, a token shrinks below its ring's fixed width, so the ring thins with it down to 1 px.
+export function tokenRingScale(zoom: number) {
+  return Math.min(1, Math.max(1 / OUTLINE_WIDTH, zoom));
 }
 
-// The edge in the map's color keeps outlines visible on map images and blue highlights.
+// Everyone selects in their own color, so the own selection looks the same on every screen.
+export function useHighlightColor() {
+  const theme = useMantineTheme();
+  const { color } = usePlayer();
+  return theme.colors[color][6];
+}
+
+// The edge in the map's color keeps outlines visible on map images and highlighted cells.
 export function useOutlineColors() {
   const theme = useMantineTheme();
   const colorScheme = useComputedColorScheme("light");
   return {
-    color: highlightColor(theme),
+    color: useHighlightColor(),
     edge: mapFillColor(theme, colorScheme),
   };
 }

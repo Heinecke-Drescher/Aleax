@@ -20,7 +20,7 @@ export const MENU_RADIUS = "md";
 const BUTTON_SURFACE = "--aleax-button-surface";
 const BUTTON_HOVER = "--aleax-button-hover";
 // Everything that only reacts to the mouse, gray buttons and tabs, shares one gray; blue stays
-// for choosing a tool, as blue means selection. Menu items keep Mantine's lighter hover gray.
+// for choosing a tool. Menu items keep Mantine's lighter hover gray.
 export const NEUTRAL_HOVER = `var(${BUTTON_HOVER})`;
 // Marks what only this player sees: dice rolled secretly and a scene being prepared, so nothing
 // is kept from the others by mistake.

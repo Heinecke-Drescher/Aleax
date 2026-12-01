@@ -1,16 +1,16 @@
-import { rgba, useMantineTheme } from "@mantine/core";
+import { rgba } from "@mantine/core";
 import { Circle, Group } from "react-konva";
 import {
-  highlightColor,
   OUTLINE_EDGE_WIDTH,
   OUTLINE_WIDTH,
+  tokenRingScale,
+  useHighlightColor,
   useOutlineColors,
 } from "../selection/highlight";
 import { useStageZoom } from "../useStageZoom";
 
 interface SelectionRingProps {
   size: number;
-  // Another player's selection: dashed in their color, so it never looks like the own one.
   color?: string;
 }
 
@@ -21,10 +21,12 @@ export function SelectionRing({
   const outline = useOutlineColors();
   const { edge } = outline;
   const { groupRef, zoom } = useStageZoom();
+  const scale = tokenRingScale(zoom);
+  const width = OUTLINE_WIDTH * scale;
   const ring = {
     x: size / 2,
     y: size / 2,
-    radius: size / 2 + OUTLINE_WIDTH / 2 / zoom,
+    radius: size / 2 + width / 2 / zoom,
     strokeScaleEnabled: false,
   };
 
@@ -34,13 +36,12 @@ export function SelectionRing({
       <Circle
         {...ring}
         stroke={edge}
-        strokeWidth={OUTLINE_WIDTH + 2 * OUTLINE_EDGE_WIDTH}
+        strokeWidth={width + 2 * OUTLINE_EDGE_WIDTH * scale}
       />
       <Circle
         {...ring}
         stroke={playerColor ?? outline.color}
-        strokeWidth={OUTLINE_WIDTH}
-        dash={playerColor ? [6, 4] : undefined}
+        strokeWidth={width}
       />
     </Group>
   );
@@ -50,13 +51,13 @@ export function SelectionRing({
 const TINT_ALPHA = 0.25;
 
 export function SelectionTint({ size }: { size: number }) {
-  const theme = useMantineTheme();
+  const highlightColor = useHighlightColor();
   return (
     <Circle
       x={size / 2}
       y={size / 2}
       radius={size / 2}
-      fill={rgba(highlightColor(theme), TINT_ALPHA)}
+      fill={rgba(highlightColor, TINT_ALPHA)}
       listening={false}
     />
   );

@@ -10,7 +10,7 @@ import { useStroke } from "../../room/useStrokes";
 import { ShapePreview } from "../tools/ShapePreview";
 import { ShapeSizeLabel } from "../tools/ShapeSizeLabel";
 import { useStageZoom } from "../useStageZoom";
-import { highlightColor } from "./highlight";
+import { useHighlightColor } from "./highlight";
 
 const HANDLE_RADIUS = 7;
 
@@ -22,6 +22,7 @@ interface ShapeResizerProps {
 export function ShapeResizer({ strokeId, draggable }: ShapeResizerProps) {
   const room = useRoom();
   const theme = useMantineTheme();
+  const highlightColor = useHighlightColor();
   const fogGuard = useFogGuard();
   const { groupRef, zoom } = useStageZoom();
   const [draft, setDraft] = useState<AreaShape | null>(null);
@@ -51,7 +52,7 @@ export function ShapeResizer({ strokeId, draggable }: ShapeResizerProps) {
         name={strokeId}
         radius={HANDLE_RADIUS / zoom}
         fill={theme.white}
-        stroke={highlightColor(theme)}
+        stroke={highlightColor}
         strokeWidth={2 / zoom}
         draggable={draggable}
         onDragMove={(event) =>

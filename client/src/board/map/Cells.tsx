@@ -1,18 +1,17 @@
-import { useMantineTheme } from "@mantine/core";
 import type { IRect } from "konva/lib/types";
 import { Group, Rect } from "react-konva";
 import { isTouchedBy } from "../../room/areaActions";
 import { CELL_SIZE } from "../../room/grid";
 import { cellKey } from "../../room/roomStore";
 import { useCells } from "../../room/useCells";
-import { HIGHLIGHT_OPACITY, highlightColor } from "../selection/highlight";
+import { HIGHLIGHT_OPACITY, useHighlightColor } from "../selection/highlight";
 
 interface CellsProps {
   selection: IRect | null;
 }
 
 export function Cells({ selection }: CellsProps) {
-  const theme = useMantineTheme();
+  const highlightColor = useHighlightColor();
   const cells = useCells();
 
   return (
@@ -38,7 +37,7 @@ export function Cells({ selection }: CellsProps) {
             y={cell.y * CELL_SIZE}
             width={CELL_SIZE}
             height={CELL_SIZE}
-            fill={highlightColor(theme)}
+            fill={highlightColor}
             opacity={HIGHLIGHT_OPACITY}
           />
         ))}
