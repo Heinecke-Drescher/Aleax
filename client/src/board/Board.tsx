@@ -4,7 +4,7 @@ import Konva from "konva";
 import type { Group as GroupNode } from "konva/lib/Group";
 import type { Stage as StageNode } from "konva/lib/Stage";
 import type { KonvaEventObject } from "konva/lib/Node";
-import type { Vector2d } from "konva/lib/types";
+import type { IRect, Vector2d } from "konva/lib/types";
 import {
   useEffect,
   useEffectEvent,
@@ -101,6 +101,14 @@ import {
   type SharedSelection,
 } from "../room/connection/selections";
 import { useAwarenessFields } from "../room/connection/useAwarenessFields";
+import {
+  isShifted,
+  NO_SHIFT,
+  shiftedArea,
+  type AreaMove,
+  type Shift,
+} from "../room/areaMoves";
+import { useFogGuard } from "../fog/useFogGuard";
 import { useAwareness } from "../room/connection/useAwareness";
 import { carriedPlaces, toDrag } from "../room/connection/drags";
 import { useFitOnNewMap } from "./useFitOnNewMap";
@@ -122,6 +130,10 @@ export interface BoardHandle {
   throwDie: (sides: DieSides, samples: ScreenSample[]) => void;
   holdTokens: (tokens: HeldToken[]) => void;
   dropToken: (id: string, point: Vector2d) => void;
+}
+
+interface FrameShift extends Shift {
+  from: IRect;
 }
 
 interface BoardProps {
@@ -184,6 +196,18 @@ export function Board({
   const activeTool = heldClip ? placeTool : tools.activeTool;
   const { draftPoints, measurement, shapeDraft, fogFrame, texts } = tools;
   const { area, items } = selection;
+  const [frameShift, setFrameShift] = useState<FrameShift | null>(null);
+  // A shift belongs to the area it was dragged from, so a new selection starts unshifted.
+  const ownShift: Shift =
+    area && frameShift?.from === area ? frameShift : NO_SHIFT;
+  function shiftFrame(dx: number, dy: number) {
+    if (!area) throw new Error("Shifted a selection that does not exist");
+    setFrameShift((shift) =>
+      shift?.from === area && shift.dx === dx && shift.dy === dy
+        ? shift
+        : { from: area, dx, dy },
+    );
+  }
   const reshapableId = reshapableStrokeId(items);
   const itemDrag = useItemDrag(room, items);
   const stageRef = useRef<StageNode>(null);
@@ -202,12 +226,20 @@ export function Board({
   const cursor = useCursorBroadcast(awareness);
   const ownMeasurement = measurement ?? itemDrag.measurement;
   const rulers = useRulers(awareness, ownMeasurement);
+  const { dx: ownDx, dy: ownDy } = ownShift;
   const ownSelection = useMemo((): SharedSelection | null => {
-    if (area) return { area };
+    if (area) return { area, shift: { dx: ownDx, dy: ownDy } };
     return items.tokens.length > 0 ? { tokens: items.tokens } : null;
-  }, [area, items.tokens]);
-  // An area being drawn changes with every pointer move.
-  const sentSelection = useThrottledValue(ownSelection, CURSOR_INTERVAL_MS);
+  }, [area, ownDx, ownDy, items.tokens]);
+  // An area being drawn changes with every pointer move. Anything else goes at once, so a moved
+  // area's content and its new place reach the others together.
+  const throttledSelection = useThrottledValue(
+    ownSelection,
+    CURSOR_INTERVAL_MS,
+  );
+  const sentSelection = selection.isDrawingArea
+    ? throttledSelection
+    : ownSelection;
   const shared = useMemo(
     () => ({
       measure: ownMeasurement,
@@ -225,6 +257,21 @@ export function Board({
     [othersSelectedTokens],
   );
   const othersAreas = useAwareness(awareness, toSelectedArea);
+  const fogGuard = useFogGuard();
+  // Players only see an area's content travel where the fog hides neither its start nor its goal.
+  const moves: AreaMove[] = [
+    ...(area && isShifted(ownShift)
+      ? [{ area, dx: ownShift.dx, dy: ownShift.dy }]
+      : []),
+    ...othersAreas.flatMap(({ area: from, shift }) => {
+      const move = { area: from, ...shift };
+      const isShown =
+        isShifted(shift) &&
+        !fogGuard.hidesRect(from) &&
+        !fogGuard.hidesRect(shiftedArea(move));
+      return isShown ? [move] : [];
+    }),
+  ];
   const isSelecting = activeTool.selectsItems;
   const hoveredToken = useTokenHover(stageRef, isSelecting);
   const input = useBoardInput({
@@ -294,6 +341,7 @@ export function Board({
     listening: activeTool.listensToDrawings || tool === "text",
     editingId: texts.textDraft?.id ?? null,
     selection: area,
+    moves,
     selectedIds: items.texts,
     draggable: isSelecting && input.canDragItems,
     onTextPress: input.pressItem("texts"),
@@ -303,6 +351,7 @@ export function Board({
   const draft = draftPoints && { color: colorValue, points: draftPoints };
   const strokeProps = {
     selection: area,
+    moves,
     selectedIds: items.strokes,
     listening: activeTool.listensToDrawings,
     draggable: isSelecting && input.canDragItems,
@@ -438,7 +487,7 @@ export function Board({
         <Layer listening={false}>
           <MapFill />
           <MapImage showsOutside={tool === "alignImage"} />
-          <Cells selection={area} />
+          <Cells selection={area} moves={moves} />
           <GridLines />
         </Layer>
         <Layer
@@ -462,6 +511,7 @@ export function Board({
             carried={carried}
             heldBy={heldBy}
             othersAreas={othersAreas}
+            moves={moves}
             onTokenPress={input.pressItem("tokens")}
             onTokenClick={input.clickItem("tokens")}
             onTokenContextMenu={(token, event) => {
@@ -497,6 +547,7 @@ export function Board({
             area={area}
             draggable={input.canDragItems}
             onMove={selection.moveArea}
+            onShift={shiftFrame}
             onDragPointer={input.followDrag}
           />
           {isSynced && !isPreparing && (

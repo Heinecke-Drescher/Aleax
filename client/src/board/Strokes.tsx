@@ -2,7 +2,9 @@ import { alpha } from "@mantine/core";
 import type { KonvaEventObject } from "konva/lib/Node";
 import type { IRect } from "konva/lib/types";
 import { Group, Line } from "react-konva";
-import { isClosed, isOverFog } from "../room/drawing";
+import { moveOf, type AreaMove } from "../room/areaMoves";
+import { isClosed, isOverFog, shiftPoints } from "../room/drawing";
+import { CELL_SIZE } from "../room/grid";
 import { strokeTouches } from "../room/strokeTouches";
 import { useStrokes } from "../room/useStrokes";
 import {
@@ -38,6 +40,7 @@ interface StrokesProps {
   overFog: boolean;
   draft: StrokeLineProps | null;
   selection: IRect | null;
+  moves: readonly AreaMove[];
   selectedIds: readonly string[];
   listening: boolean;
   draggable: boolean;
@@ -114,17 +117,26 @@ export function Strokes({
   overFog,
   draft,
   selection,
+  moves,
   selectedIds,
   listening,
   draggable,
   onStrokePress,
   onStrokeClick,
 }: StrokesProps) {
-  const strokes = useStrokes().filter(
-    (stroke) => isOverFog(stroke) === overFog,
-  );
+  const strokes = useStrokes()
+    .filter((stroke) => isOverFog(stroke) === overFog)
+    .map((stroke) => {
+      const move = moveOf(moves, (area) => strokeTouches(stroke, area));
+      if (!move) return { stroke, points: stroke.points };
+      const { dx, dy } = move;
+      return {
+        stroke,
+        points: shiftPoints(stroke.points, dx * CELL_SIZE, dy * CELL_SIZE),
+      };
+    });
   const selected = strokes.filter(
-    (stroke) =>
+    ({ stroke }) =>
       selectedIds.includes(stroke.id) ||
       (selection && strokeTouches(stroke, selection)),
   );
@@ -140,20 +152,20 @@ export function Strokes({
         if (id) onStrokeClick(id, event);
       }}
     >
-      {selected.map((stroke) => (
+      {selected.map(({ stroke, points }) => (
         <StrokeOutline
           key={`highlight-${stroke.id}`}
           id={stroke.id}
-          points={stroke.points}
+          points={points}
           closed={isClosed(stroke)}
         />
       ))}
-      {strokes.map((stroke) => (
+      {strokes.map(({ stroke, points }) => (
         <StrokeLine
           key={stroke.id}
           id={stroke.id}
           color={stroke.color}
-          points={stroke.points}
+          points={points}
           closed={isClosed(stroke)}
           draggable={draggable}
         />

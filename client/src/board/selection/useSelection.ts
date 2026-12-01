@@ -28,6 +28,7 @@ export function useSelection(room: Room) {
     null,
   );
   const addedOnPress = useRef<string | null>(null);
+  const [isDrawingArea, setIsDrawingArea] = useState(false);
   const fogGuard = useFogGuard();
   const area = selectedArea(selection);
   const items = selectedItems(selection);
@@ -44,6 +45,7 @@ export function useSelection(room: Room) {
 
   function beginArea(point: Vector2d, clickDistance: number) {
     areaStart.current = { point, clickDistance };
+    setIsDrawingArea(true);
     clear();
   }
 
@@ -60,6 +62,7 @@ export function useSelection(room: Room) {
   function cancelArea() {
     if (!areaStart.current) return;
     areaStart.current = null;
+    setIsDrawingArea(false);
     clear();
   }
 
@@ -68,6 +71,7 @@ export function useSelection(room: Room) {
   function endArea() {
     const start = areaStart.current;
     areaStart.current = null;
+    setIsDrawingArea(false);
     if (!start || !isClickArea(area, start.clickDistance)) return;
     selectCellAt(start.point);
   }
@@ -75,6 +79,7 @@ export function useSelection(room: Room) {
   // A finger's tap on the empty map, which pans when it moves instead of drawing an area.
   function tap(point: Vector2d) {
     areaStart.current = null;
+    setIsDrawingArea(false);
     clear();
     selectCellAt(point);
   }
@@ -114,6 +119,7 @@ export function useSelection(room: Room) {
   return {
     selection,
     area,
+    isDrawingArea,
     items,
     set: setSelection,
     clear,

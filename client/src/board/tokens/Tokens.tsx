@@ -10,6 +10,9 @@ import { useY } from "../../room/useY";
 import { useFogGuard } from "../../fog/useFogGuard";
 import { hidesMove } from "../../room/connection/measures";
 import { TokenView } from "./TokenView";
+import { moveOf, type AreaMove } from "../../room/areaMoves";
+import { placeToken } from "../../room/grid";
+import { useMapBounds } from "../../room/useMapBounds";
 import { useMantineTheme } from "@mantine/core";
 import type { PlayerColor } from "../../room/playerColors";
 import {
@@ -26,6 +29,7 @@ interface TokensProps {
   carried: ReadonlyMap<string, Vector2d>;
   heldBy: ReadonlyMap<string, PlayerColor>;
   othersAreas: readonly SelectedArea[];
+  moves: readonly AreaMove[];
   onTokenPress: (id: string, event: KonvaEventObject<PointerEvent>) => void;
   onTokenClick: (id: string, event: KonvaEventObject<PointerEvent>) => void;
   onTokenContextMenu: (
@@ -42,6 +46,7 @@ export function Tokens({
   carried,
   heldBy,
   othersAreas,
+  moves,
   onTokenPress,
   onTokenClick,
   onTokenContextMenu,
@@ -51,6 +56,7 @@ export function Tokens({
   const heldColor = (color: PlayerColor | undefined) =>
     color ? theme.colors[color][6] : null;
   const tokens = useTokens();
+  const bounds = useMapBounds();
   const images = useY(room.imagesMap);
   // A move racing a remove can bring a token back without its image, and
   // only embedded images are shown so no one can inject third-party URLs.
@@ -59,15 +65,27 @@ export function Tokens({
     const imageDataUrl = embeddedImage(images[token.imageId]);
     if (!imageDataUrl) return [];
     const to = carried.get(token.id);
-    const isLifted =
+    const isCarried =
       to !== undefined &&
       !hidesMove(hidesSquare, { from: token, to, size: token.size });
-    const placed = isLifted ? { ...token, ...to } : token;
+    const move = isCarried
+      ? undefined
+      : moveOf(moves, (area) =>
+          isTouchedBy(area, token.x, token.y, token.size),
+        );
+    const placed = isCarried
+      ? { ...token, ...to }
+      : move
+        ? { ...token, ...placeToken(bounds, token, move.dx, move.dy) }
+        : token;
+    const isLifted = isCarried || move !== undefined;
+    // A moving area holds what it touched where it started.
+    const inArea = isCarried ? placed : token;
     const isHighlighted =
       selectedIds.includes(token.id) ||
       (selection !== null &&
-        isTouchedBy(selection, placed.x, placed.y, placed.size));
-    const holder = heldBy.get(token.id) ?? areaHolder(othersAreas, placed);
+        isTouchedBy(selection, inArea.x, inArea.y, inArea.size));
+    const holder = heldBy.get(token.id) ?? areaHolder(othersAreas, inArea);
     return [{ token: placed, imageDataUrl, isLifted, isHighlighted, holder }];
   });
   // Lifted tokens lie on top, as the own ones do while dragged.

@@ -1,17 +1,20 @@
 import type { IRect } from "konva/lib/types";
 import { isTouchedBy } from "../areaActions";
+import type { Shift } from "../areaMoves";
 import { isPlayerColor, type PlayerColor } from "../playerColors";
-import { isFiniteNumber, isRecord } from "../typeGuards";
+import { isFiniteNumber, isInteger, isRecord } from "../typeGuards";
 
-// What a player has selected: an area stays one rectangle however much lies in it,
-// clicked tokens are few as they are picked one by one.
-export type SharedSelection = { area: IRect } | { tokens: readonly string[] };
+// What a player has selected: an area stays one rectangle however much lies in it, also while
+// dragged, as everyone works out its content; clicked tokens are few as they are picked one by one.
+export type SharedSelection =
+  { area: IRect; shift: Shift } | { tokens: readonly string[] };
 
 export interface SelectedArea {
   clientId: number;
   name: string;
   color: PlayerColor;
   area: IRect;
+  shift: Shift;
 }
 
 export interface SelectedTokens {
@@ -28,6 +31,13 @@ function toArea(value: unknown): IRect | null {
   return { x, y, width, height };
 }
 
+function toShift(value: unknown): Shift | null {
+  if (!isRecord(value)) return null;
+  const { dx, dy } = value;
+  if (!isInteger(dx) || !isInteger(dy)) return null;
+  return { dx, dy };
+}
+
 // Awareness states come from other players, so their shape is not trusted.
 export function toSelectedArea(
   clientId: number,
@@ -37,7 +47,8 @@ export function toSelectedArea(
   const { name, color } = state;
   if (typeof name !== "string" || !isPlayerColor(color)) return null;
   const area = toArea(state.selection.area);
-  return area && { clientId, name, color, area };
+  const shift = toShift(state.selection.shift);
+  return area && shift && { clientId, name, color, area, shift };
 }
 
 export function toSelectedTokens(

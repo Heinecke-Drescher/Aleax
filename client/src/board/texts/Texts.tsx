@@ -2,6 +2,8 @@ import { rgba, useMantineTheme } from "@mantine/core";
 import type { KonvaEventObject } from "konva/lib/Node";
 import type { IRect } from "konva/lib/types";
 import { Group, Rect, Text } from "react-konva";
+import { moveOf, type AreaMove } from "../../room/areaMoves";
+import { CELL_SIZE } from "../../room/grid";
 import { useRoom } from "../../room/RoomContext";
 import type { MapText } from "../../room/roomStore";
 import { textTouches, validMapText } from "../../room/texts";
@@ -64,6 +66,7 @@ interface TextsProps {
   // Hidden while its field is open, so it is not shown twice.
   editingId: string | null;
   selection: IRect | null;
+  moves: readonly AreaMove[];
   selectedIds: readonly string[];
   draggable: boolean;
   onTextPress: (id: string, event: KonvaEventObject<PointerEvent>) => void;
@@ -75,6 +78,7 @@ export function Texts({
   listening,
   editingId,
   selection,
+  moves,
   selectedIds,
   draggable,
   onTextPress,
@@ -86,10 +90,17 @@ export function Texts({
     const text = validMapText(value);
     const shown =
       text && (text.overFog === true) === overFog && text.id !== editingId;
-    return shown ? [text] : [];
+    if (!shown) return [];
+    const move = moveOf(moves, (area) => textTouches(text, area));
+    if (!move) return [{ text, at: text }];
+    const at = {
+      x: text.x + move.dx * CELL_SIZE,
+      y: text.y + move.dy * CELL_SIZE,
+    };
+    return [{ text, at }];
   });
   const selected = texts.filter(
-    (text) =>
+    ({ text }) =>
       selectedIds.includes(text.id) ||
       (selection && textTouches(text, selection)),
   );
@@ -106,16 +117,16 @@ export function Texts({
         if (id) onTextClick(id, event);
       }}
     >
-      {selected.map((text) => (
-        <TextOutline key={`highlight-${text.id}`} text={text} />
+      {selected.map(({ text, at }) => (
+        <TextOutline key={`highlight-${text.id}`} text={{ ...text, ...at }} />
       ))}
-      {texts.map((text) => (
+      {texts.map(({ text, at }) => (
         <Text
           key={text.id}
           id={text.id}
           name={TEXT_NAME}
-          x={text.x}
-          y={text.y}
+          x={at.x}
+          y={at.y}
           text={text.text}
           fill={text.color}
           fontFamily={theme.fontFamily}

@@ -1,5 +1,6 @@
 import { useMantineTheme } from "@mantine/core";
 import { Group, Label, Tag, Text } from "react-konva";
+import { shiftedArea } from "../../room/areaMoves";
 import type { SelectedArea } from "../../room/connection/selections";
 import { useStageZoom } from "../useStageZoom";
 import { DashedFrame } from "./DashedFrame";
@@ -15,8 +16,9 @@ export function OthersAreas({ areas }: OthersAreasProps) {
 
   return (
     <Group ref={groupRef} listening={false}>
-      {areas.map(({ clientId, name, color: colorName, area }) => {
+      {areas.map(({ clientId, name, color: colorName, area: from, shift }) => {
         const color = theme.colors[colorName][6];
+        const area = shiftedArea({ area: from, ...shift });
         return (
           <Group key={clientId} x={area.x} y={area.y}>
             <DashedFrame

@@ -79,7 +79,7 @@ export function TokenView({
         y={size / 2}
         offsetX={size / 2}
         offsetY={size / 2}
-        // Only set for tokens other players drag; liftTokens scales the own ones while dragged.
+        // Set for tokens other players drag and for every moving area; liftTokens scales the own dragged ones.
         scaleX={isLifted ? LIFTED : 1}
         scaleY={isLifted ? LIFTED : 1}
       >

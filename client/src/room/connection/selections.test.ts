@@ -7,16 +7,18 @@ import {
 } from "./selections";
 
 const area = { x: -50, y: 10, width: 120, height: 0 };
+const shift = { dx: -2, dy: 3 };
 
 describe("toSelectedArea", () => {
-  const state = { name: "Ann", color: "blue", selection: { area } };
+  const state = { name: "Ann", color: "blue", selection: { area, shift } };
 
-  it("reads a player's selected area", () => {
+  it("reads a player's selected area and how far it is dragged", () => {
     expect(toSelectedArea(7, state)).toEqual({
       clientId: 7,
       name: "Ann",
       color: "blue",
       area,
+      shift,
     });
   });
 
@@ -31,7 +33,11 @@ describe("toSelectedArea", () => {
   it("ignores malformed states", () => {
     const withArea = (changes: object) => ({
       ...state,
-      selection: { area: { ...area, ...changes } },
+      selection: { area: { ...area, ...changes }, shift },
+    });
+    const withShift = (changes: object) => ({
+      ...state,
+      selection: { area, shift: { ...shift, ...changes } },
     });
     expect(toSelectedArea(7, null)).toBeNull();
     expect(toSelectedArea(7, { ...state, name: 3 })).toBeNull();
@@ -42,6 +48,10 @@ describe("toSelectedArea", () => {
     expect(toSelectedArea(7, withArea({ height: Infinity }))).toBeNull();
     expect(toSelectedArea(7, withArea({ width: -1 }))).toBeNull();
     expect(toSelectedArea(7, withArea({ height: -1 }))).toBeNull();
+    expect(toSelectedArea(7, { ...state, selection: { area } })).toBeNull();
+    expect(toSelectedArea(7, withShift({ dx: 0.5 }))).toBeNull();
+    expect(toSelectedArea(7, withShift({ dy: "1" }))).toBeNull();
+    expect(toSelectedArea(7, withShift({ dx: Infinity }))).toBeNull();
   });
 });
 
@@ -78,6 +88,7 @@ describe("areaHolder", () => {
     name: "Ann",
     color,
     area: { x, y: 0, width: 100, height: 100 },
+    shift: { dx: 0, dy: 0 },
   });
   const areas = [selected("red", 0), selected("green", 50)];
 
