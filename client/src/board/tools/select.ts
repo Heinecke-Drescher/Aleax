@@ -4,7 +4,7 @@ import type { Vector2d } from "konva/lib/types";
 import { useContextMenu } from "mantine-contextmenu";
 import { useRef } from "react";
 import { isBeyondTap, TAP_SCREEN_DISTANCE } from "../../tap";
-import { CLICK_DISTANCE } from "../selection/selection";
+import { CLICK_SCREEN_DISTANCE } from "../selection/selection";
 import type { SelectionControls } from "../selection/useSelection";
 import type { BoardTool } from "./tool";
 
@@ -41,7 +41,7 @@ export function useSelectTool(selection: SelectionControls): BoardTool {
         finger.current = { point, stage, view, held: null, isDrawing: false };
         return;
       }
-      selection.beginArea(point, CLICK_DISTANCE);
+      selection.beginArea(point, CLICK_SCREEN_DISTANCE / stage.scaleX());
     },
     onLongPress(event) {
       const press = finger.current;

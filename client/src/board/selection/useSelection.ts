@@ -55,8 +55,12 @@ export function useSelection(room: Room) {
       boxBetween(areaStart.current.point, point),
       room.mapBounds(),
     );
-    if (next && fogGuard.hidesRect(next)) return;
-    setSelection(areaSelection(next));
+    // Within the click distance the press is still a click, so no frame flashes up while clicking.
+    const drawn = isClickArea(next, areaStart.current.clickDistance)
+      ? null
+      : next;
+    if (drawn && fogGuard.hidesRect(drawn)) return;
+    setSelection(areaSelection(drawn));
   }
 
   function cancelArea() {

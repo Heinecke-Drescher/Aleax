@@ -24,8 +24,9 @@ export type Selection =
 
 export const NO_SELECTION: Selection = { kind: "none" };
 
-// Below this a frame counts as a click, as the mouse barely moves while clicking.
-export const CLICK_DISTANCE = 4;
+// Below this a frame counts as a click, as the mouse barely moves while clicking. In screen pixels,
+// so a click stays a click at every zoom.
+export const CLICK_SCREEN_DISTANCE = 4;
 
 export function isClickArea(area: IRect | null, clickDistance: number) {
   return !area || (area.width < clickDistance && area.height < clickDistance);
