@@ -11,6 +11,7 @@ import { useY } from "../../room/useY";
 import {
   OUTLINE_EDGE_WIDTH,
   OUTLINE_WIDTH,
+  outlineScale,
   useOutlineColors,
 } from "../selection/highlight";
 import { useStageZoom } from "../useStageZoom";
@@ -29,8 +30,11 @@ function TextOutline({ text }: { text: MapText }) {
     width: text.width + 2 * HIGHLIGHT_PADDING,
     height: text.height + 2 * HIGHLIGHT_PADDING,
   };
+  const scale = outlineScale(zoom);
+  const width = OUTLINE_WIDTH * scale;
+  const edgeWidth = OUTLINE_EDGE_WIDTH * scale;
   // Lines are centered on their rectangle, so the edge goes around the outer half of the outline.
-  const edgeOffset = (OUTLINE_WIDTH + OUTLINE_EDGE_WIDTH) / 2 / zoom;
+  const edgeOffset = (width + edgeWidth) / 2 / zoom;
 
   return (
     <Group
@@ -46,14 +50,14 @@ function TextOutline({ text }: { text: MapText }) {
         width={box.width + 2 * edgeOffset}
         height={box.height + 2 * edgeOffset}
         stroke={edge}
-        strokeWidth={OUTLINE_EDGE_WIDTH}
+        strokeWidth={edgeWidth}
         strokeScaleEnabled={false}
       />
       <Rect
         {...box}
         fill={rgba(color, TINT_ALPHA)}
         stroke={color}
-        strokeWidth={OUTLINE_WIDTH}
+        strokeWidth={width}
         strokeScaleEnabled={false}
       />
     </Group>

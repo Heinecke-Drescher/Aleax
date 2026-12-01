@@ -3,7 +3,7 @@ import { Circle, Group } from "react-konva";
 import {
   OUTLINE_EDGE_WIDTH,
   OUTLINE_WIDTH,
-  tokenRingScale,
+  outlineScale,
   useHighlightColor,
   useOutlineColors,
 } from "../selection/highlight";
@@ -21,7 +21,7 @@ export function SelectionRing({
   const outline = useOutlineColors();
   const { edge } = outline;
   const { groupRef, zoom } = useStageZoom();
-  const scale = tokenRingScale(zoom);
+  const scale = outlineScale(zoom);
   const width = OUTLINE_WIDTH * scale;
   const ring = {
     x: size / 2,

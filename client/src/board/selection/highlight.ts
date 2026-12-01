@@ -4,14 +4,15 @@ import { mapFillColor } from "../map/mapColors";
 
 export const HIGHLIGHT_OPACITY = 0.4;
 
-// Outlines of selected items, in screen pixels so they look the same at every zoom. They touch
-// their item, because a gap shows every fraction of a pixel the item is drawn off by.
+// Outlines of selected items, in screen pixels so they look the same at every zoom from 100 % on.
+// They touch their item, because a gap shows every fraction of a pixel the item is drawn off by.
 export const OUTLINE_WIDTH = 3;
 export const OUTLINE_EDGE_WIDTH = 1;
 export const OUTLINE_OUTSIDE = OUTLINE_WIDTH + OUTLINE_EDGE_WIDTH;
 
-// Zoomed out, a token shrinks below its ring's fixed width, so the ring thins with it down to 1 px.
-export function tokenRingScale(zoom: number) {
+// Zoomed out, an item shrinks below its outline's fixed width, so the outline thins with it down
+// to 1 px.
+export function outlineScale(zoom: number) {
   return Math.min(1, Math.max(1 / OUTLINE_WIDTH, zoom));
 }
 

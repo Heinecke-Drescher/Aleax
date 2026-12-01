@@ -12,6 +12,7 @@ import { useStrokes } from "../room/useStrokes";
 import {
   OUTLINE_OUTSIDE,
   OUTLINE_WIDTH,
+  outlineScale,
   useOutlineColors,
 } from "./selection/highlight";
 import { useStageZoom } from "./useStageZoom";
@@ -99,18 +100,19 @@ function StrokeOutline({
   const { color, edge } = useOutlineColors();
   const { groupRef, zoom } = useStageZoom();
   const line = { ...lineShape(closed), points };
+  const outlinePixel = outlineScale(zoom) / zoom;
 
   return (
     <Group ref={groupRef} name={id} listening={false}>
       <Line
         {...line}
         stroke={edge}
-        strokeWidth={STROKE_WIDTH + (2 * OUTLINE_OUTSIDE) / zoom}
+        strokeWidth={STROKE_WIDTH + 2 * OUTLINE_OUTSIDE * outlinePixel}
       />
       <Line
         {...line}
         stroke={color}
-        strokeWidth={STROKE_WIDTH + (2 * OUTLINE_WIDTH) / zoom}
+        strokeWidth={STROKE_WIDTH + 2 * OUTLINE_WIDTH * outlinePixel}
       />
     </Group>
   );
