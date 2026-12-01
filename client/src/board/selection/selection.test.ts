@@ -11,6 +11,8 @@ import {
   centeredOn,
   clipBounds,
   clipToMap,
+  frameOffset,
+  gridBounds,
   isClickArea,
   itemsSelection,
   linesBounds,
@@ -405,5 +407,58 @@ describe("cellOffset", () => {
     expect(cellOffset(area, { x: mapWidth, y: -1000 }, defaultMap).dx).toBe(
       Math.floor((mapWidth - 140) / CELL_SIZE),
     );
+  });
+});
+
+describe("gridBounds", () => {
+  const stroke = { color: "#000000", points: [-30, 10, 20, 400] };
+
+  it("spans only cells and tokens", () => {
+    const cell = { x: 1, y: 2, color: "#ff0000" };
+    const token = {
+      name: "Ogre",
+      image: "",
+      x: 3,
+      y: 0,
+      size: 2,
+      effects: [],
+      marks: [],
+    };
+    expect(
+      gridBounds({
+        cells: [cell],
+        tokens: [token],
+        strokes: [stroke],
+        texts: [],
+      }),
+    ).toEqual({ x: 50, y: 0, width: 200, height: 150 });
+  });
+
+  it("is null without cells and tokens", () => {
+    expect(
+      gridBounds({ cells: [], tokens: [], strokes: [stroke], texts: [] }),
+    ).toBeNull();
+  });
+});
+
+describe("frameOffset", () => {
+  const frame = { x: 0, y: 0, width: mapWidth - 50, height: mapHeight - 50 };
+  const token = { x: 100, y: 100, width: 50, height: 50 };
+
+  it("lets a large frame move as far as the tokens in it stay on the map", () => {
+    expect(frameOffset(frame, { x: 500, y: 0 }, token, defaultMap)).toEqual({
+      dx: 10,
+      dy: 0,
+    });
+    expect(
+      frameOffset(frame, { x: 2000, y: -2000 }, token, defaultMap),
+    ).toEqual({ dx: 17, dy: -2 });
+  });
+
+  it("moves a frame without cells or tokens freely in whole cells", () => {
+    expect(frameOffset(frame, { x: 2000, y: -130 }, null, defaultMap)).toEqual({
+      dx: 40,
+      dy: -3,
+    });
   });
 });

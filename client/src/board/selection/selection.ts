@@ -114,9 +114,20 @@ export function linesBounds(lines: number[][]): IRect {
   return { x: left, y: top, width: right - left, height: bottom - top };
 }
 
+// Strokes and texts may stick out of the map, so only cells and tokens keep a paste or a moved
+// area on it.
+export function gridBounds(clip: Clip): IRect | null {
+  if (!hasGridContent(clip)) return null;
+  return squaresBounds([
+    ...clip.cells.map((cell) => ({ ...cell, size: 1 })),
+    ...clip.tokens,
+  ]);
+}
+
 export function clipBounds(clip: Clip): IRect {
-  if (!hasGridContent(clip)) {
-    return linesBounds([
+  return (
+    gridBounds(clip) ??
+    linesBounds([
       ...clip.strokes.map((stroke) => stroke.points),
       ...clip.texts.map(({ x, y, width, height }) => [
         x,
@@ -124,13 +135,8 @@ export function clipBounds(clip: Clip): IRect {
         x + width,
         y + height,
       ]),
-    ]);
-  }
-  // Strokes and texts may stick out of the map, so only cells and tokens keep a paste on it.
-  return squaresBounds([
-    ...clip.cells.map((cell) => ({ ...cell, size: 1 })),
-    ...clip.tokens,
-  ]);
+    ])
+  );
 }
 
 export function squaresBounds(squares: Square[]): IRect {
@@ -214,4 +220,18 @@ export function cellOffset(area: IRect, position: Vector2d, map: MapBounds) {
     dx: offset(area.x, position.x, area.width, rect.x, rect.x + rect.width),
     dy: offset(area.y, position.y, area.height, rect.y, rect.y + rect.height),
   };
+}
+
+// A selected area may be far larger than what it holds, so only its cells and tokens keep it on
+// the map. With neither, it moves freely like dragged strokes.
+export function frameOffset(
+  frame: IRect,
+  position: Vector2d,
+  content: IRect | null,
+  map: MapBounds,
+) {
+  const dx = position.x - frame.x;
+  const dy = position.y - frame.y;
+  if (!content) return { dx: toCells(dx), dy: toCells(dy) };
+  return cellOffset(content, { x: content.x + dx, y: content.y + dy }, map);
 }

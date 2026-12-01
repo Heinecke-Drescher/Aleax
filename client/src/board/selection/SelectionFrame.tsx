@@ -1,10 +1,11 @@
 import type { KonvaEventObject } from "konva/lib/Node";
 import type { IRect } from "konva/lib/types";
+import { useRef } from "react";
 import { Group } from "react-konva";
 import { useRoom } from "../../room/RoomContext";
 import { CELL_SIZE } from "../../room/grid";
 import { DashedFrame } from "./DashedFrame";
-import { cellOffset } from "./selection";
+import { frameOffset, gridBounds } from "./selection";
 
 interface SelectionFrameProps {
   area: IRect | null;
@@ -30,10 +31,24 @@ export function SelectionFrame({
   onDragPointer,
 }: SelectionFrameProps) {
   const room = useRoom();
+  const content = useRef<IRect | null>(null);
 
-  function snapToCells(event: KonvaEventObject<DragEvent>, frame: IRect) {
+  function contentBounds(frame: IRect) {
+    return gridBounds(room.copyArea(frame));
+  }
+
+  function snapToCells(
+    event: KonvaEventObject<DragEvent>,
+    frame: IRect,
+    bounds: IRect | null,
+  ) {
     const node = event.target;
-    const { dx, dy } = cellOffset(frame, node.position(), room.mapBounds());
+    const { dx, dy } = frameOffset(
+      frame,
+      node.position(),
+      bounds,
+      room.mapBounds(),
+    );
     node.position({ x: frame.x + dx * CELL_SIZE, y: frame.y + dy * CELL_SIZE });
     return { dx, dy };
   }
@@ -47,13 +62,17 @@ export function SelectionFrame({
       draggable={draggable}
       onMouseEnter={(event) => setCursor(event, "move")}
       onMouseLeave={(event) => setCursor(event, "")}
+      onDragStart={() => {
+        content.current = contentBounds(area);
+      }}
       onDragMove={(event) => {
-        const { dx, dy } = snapToCells(event, area);
+        const { dx, dy } = snapToCells(event, area, content.current);
         onShift(dx, dy);
         onDragPointer(event);
       }}
       onDragEnd={(event) => {
-        const { dx, dy } = snapToCells(event, area);
+        // Others may have changed what the area holds while it was dragged.
+        const { dx, dy } = snapToCells(event, area, contentBounds(area));
         // React draws the frame from the selection, so the node goes back first.
         event.target.position({ x: area.x, y: area.y });
         onShift(0, 0);
