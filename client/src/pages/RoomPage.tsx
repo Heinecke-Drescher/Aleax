@@ -39,6 +39,7 @@ import { useCriticalRolls } from "../dice/useCriticalRolls";
 import { useDieSound } from "../dice/useDieSound";
 import { RoomContext, SharedRoomContext } from "../room/RoomContext";
 import { DM_KEY, validDm } from "../room/dm";
+import { visibleSceneTabs } from "../room/scenes";
 import { useY } from "../room/useY";
 import { PlayerContext } from "../player/PlayerContext";
 import { FLOATING_GAP } from "../FloatingPanel";
@@ -165,9 +166,10 @@ function RoomView({ roomId }: { roomId: string }) {
   const isWide = useWideLayout();
   const isLow = useLowWindow();
   const isDm = validDm(useY(room.rolesMap)[DM_KEY])?.playerId === id;
-  // Only upright phones lack the width for the scene tabs. Players only get the "Map" button,
-  // which fits beside the menu.
-  const hasSceneRow = !isWide && !isLow && isSynced && isDm;
+  const sceneCount = visibleSceneTabs(useY(room.scenesMap)).length;
+  // Only upright phones lack the width for more than one scene tab. Players only get the "Map"
+  // button, which fits beside the menu.
+  const hasSceneRow = !isWide && !isLow && isSynced && isDm && sceneCount > 1;
   const isSheetOpen = isTokensOpen && !isWide;
   const covered = {
     right: isWide ? PANEL_COLUMN_EDGE_GAP + PANEL_COLUMN_WIDTH + PANEL_GAP : 0,
