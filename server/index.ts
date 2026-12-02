@@ -52,6 +52,11 @@ function createClientHandler(directory: string) {
     setHeaders: (response, pathname) => {
       response.setHeader("Content-Security-Policy", CONTENT_SECURITY_POLICY);
       response.setHeader("X-Content-Type-Options", "nosniff");
+      // The room link is the only key to a room, so other sites get only the origin. YouTube's
+      // player refuses to play without it.
+      response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+      // Browsers ignore it over plain http, so a local start stays reachable.
+      response.setHeader("Strict-Transport-Security", "max-age=31536000");
       // Built assets have a content hash in their name and never change.
       response.setHeader(
         "Cache-Control",
