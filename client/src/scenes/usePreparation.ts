@@ -1,6 +1,6 @@
 import { useWindowEvent } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { showRoomSpaceError } from "../images/showRoomSpaceError";
 import type { Room } from "../room/createRoom";
 import { DM_KEY, validDm } from "../room/dm";
@@ -20,15 +20,9 @@ function saveNow(preparation: Preparation) {
   }
 }
 
-function notifyEnded(message: string) {
-  notifications.show({ title: "Preparation ended", message });
-}
-
 // Kept in the room view, as it decides which room the map shows.
 export function usePreparation(live: Room, playerId: string) {
   const [preparation, setPreparation] = useState<Preparation | null>(null);
-  // Putting the scene on the map ends its preparation on purpose, without a notice.
-  const shownToPlayers = useRef<Preparation | null>(null);
 
   // Leaving the room saves what is left; the room's connection may already be gone by then.
   useEffect(() => {
@@ -40,14 +34,15 @@ export function usePreparation(live: Room, playerId: string) {
     };
     const endWhenTakenAway = () => {
       const dm = validDm(live.rolesMap.get(DM_KEY));
+      // Only the DM deletes or shows scenes, so a scene that is gone went by their own hand.
       if (!preparation.canSave()) {
         setPreparation(null);
-        if (shownToPlayers.current !== preparation) {
-          notifyEnded("The scene was deleted or put on the map.");
-        }
       } else if (dm?.playerId !== playerId && saveNow(preparation)) {
         setPreparation(null);
-        notifyEnded("Only the DM can prepare scenes.");
+        notifications.show({
+          title: "Preparation ended",
+          message: "Only the DM can prepare scenes.",
+        });
       }
     };
     preparation.room.doc.on("update", saveLater);
@@ -81,7 +76,6 @@ export function usePreparation(live: Room, playerId: string) {
 
   function showToPlayers() {
     if (!preparation || !saveNow(preparation)) return;
-    shownToPlayers.current = preparation;
     setPreparation(null);
     try {
       live.switchScene(preparation.sceneId);
