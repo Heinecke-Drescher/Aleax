@@ -300,7 +300,7 @@ export function SceneTabs({
                         c={tab.name === "" ? "dimmed" : undefined}
                         style={cardStyle(index, tab.id === preparedId)}
                         leftSection={
-                          tab.id === activeTabId && tabs.length > 1 ? (
+                          tab.id === activeTabId ? (
                             // What the players see, so it stays recognizable while another scene is prepared.
                             <IconEye
                               size={14}
