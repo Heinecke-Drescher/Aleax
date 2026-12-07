@@ -137,15 +137,17 @@ npm run dev
 Open http://localhost:5173. `npm run dev` starts the website (Vite) and the
 sync server together.
 
-| Command                | What it does                     |
-| ---------------------- | -------------------------------- |
-| `npm test`             | Runs the tests in watch mode     |
-| `npm run typecheck`    | Checks the TypeScript types      |
-| `npm run lint`         | Lints the code with oxlint       |
-| `npm run format`       | Formats all files with Prettier  |
-| `npm run format:check` | Checks formatting without fixing |
-| `npm run dev:p2p`      | The website without a server     |
-| `npm run preview:p2p`  | Builds and previews it on :4173  |
+| Command                      | What it does                     |
+| ---------------------------- | -------------------------------- |
+| `npm test`                   | Runs the tests in watch mode     |
+| `npm run typecheck`          | Checks the TypeScript types      |
+| `npm run lint`               | Lints the code with oxlint       |
+| `npm run format`             | Formats all files with Prettier  |
+| `npm run format:check`       | Checks formatting without fixing |
+| `npm run dev:p2p`            | The website without a server     |
+| `npm run preview:p2p`        | Builds and previews it on :4173  |
+| `npx vitest run <file>`      | Runs one test file once          |
+| `npx vitest run -t "<name>"` | Runs the tests with that name    |
 
 | Folder                         | Contents                                                       |
 | ------------------------------ | -------------------------------------------------------------- |
@@ -163,6 +165,25 @@ sync server together.
 Feature folders do not import `board/`; code both need lives directly in `client/src/`.
 Components change the room only through the functions `createRoom` returns.
 Panels that float over the map use `FloatingPanel`, so they share one look.
+
+Each room is one Yjs document, synced through Hocuspocus (or peer to peer
+through Trystero). No server decides what is allowed: players trust each
+other, and the fog and the DM role only shape the interface. `useY` turns
+Yjs maps and arrays into React snapshots; there is no other state store.
+
+Things that are easy to trip over:
+
+- The server runs on Node 24 directly through type stripping, so server
+  imports end in `.ts`; client imports have no extension.
+- After changing `createRoom`, reload the page: Fast Refresh keeps the old
+  room object.
+- Undo goes through `room.undo`/`room.redo`, not through the undo manager:
+  a step that would overfill the room is reversed at once. Changes that must
+  not be undoable use the `OUTSIDE_UNDO` origin.
+- Rolls caught up from other peers arrive with the `ROOM_HISTORY` origin and
+  are neither thrown nor heard.
+- On Windows, `npm ci` can fail on a locked oxlint binary while an editor
+  extension holds it; use `npm install` then.
 
 To see how many games a server can carry, start a second sync server without
 the website, so no rate limit applies and no real room is touched, and let
