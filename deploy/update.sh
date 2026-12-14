@@ -9,7 +9,7 @@ main() {
 	sudo -u aleax npm run build
 	cp deploy/aleax.service deploy/aleax-cleanup.service deploy/aleax-cleanup.timer /etc/systemd/system/
 	systemctl daemon-reload
-	systemctl enable --now aleax-cleanup.timer
+	systemctl enable --now aleax-cleanup.timer aleax
 	systemctl restart aleax
 	systemctl is-active aleax
 }
